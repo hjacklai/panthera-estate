@@ -188,9 +188,9 @@
 .hx-walk-ar{ font-family: var(--sans, system-ui, sans-serif); font-size: 0.85em; transition: transform .2s ease; }
 .hx-walk:hover .hx-walk-ar{ transform: translateX(3px); }
 @media (prefers-reduced-motion: reduce){ .hx-end .hx-homes.hx-two::after{ animation: none; } .hx-walk:hover, .hx-walk:hover .hx-walk-ar{ transform: none; } }
-@media (max-width: 720px){ .hx-homes.hx-two{ left: 16px; right: 16px; top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 70px); } }   /* just above the page's full-width bottom bar */
+@media (max-width: 760px){ .hx-homes.hx-two{ left: 16px; right: 16px; top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 70px); } }   /* just above the page's full-width bottom bar */
 @media (max-width: 760px), (max-aspect-ratio: 9/10){ .hx-card-open .hx-homes.hx-two{ opacity: 0; visibility: hidden; } }   /* a pin's card (with its own walk link) takes the bottom of the screen */
-@media (min-width: 721px) and (max-width: 1240px){ .hx-homes.hx-two{ right: 16px; top: calc(var(--hx-top, 74px) + 14px); bottom: auto; } }   /* up to 1240 px the pill would sit on the hero's spec row: keep it under the top bar */
+@media (min-width: 761px) and (max-width: 1240px){ .hx-homes.hx-two{ right: 16px; top: calc(var(--hx-top, 74px) + 14px); bottom: auto; } }   /* up to 1240 px the pill would sit on the hero's spec row: keep it under the top bar */
 @media (max-aspect-ratio: 9/10){ .hx-homes{ right: 16px; top: calc(var(--hx-top, 74px) + 12px); bottom: auto; }
   .hx-homes.hx-two{ left: 16px; right: 16px; top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 86px); max-width: 520px; margin: 0 auto; }   /* above the page's bottom dock */
   .hx-homes.hx-two .hx-walk{ flex: 1 1 0; justify-content: center; } }   /* the two buttons share the pill's width */
@@ -906,3 +906,15 @@ html.hx-app .h3d-ui .hx-homes.hx-two{ bottom: calc(var(--hxa-mgap, 76px) + 10px)
 .pbw .pbw-disc:hover{ color: var(--ink-deep, #2E2825); text-decoration: underline; }
 @media (max-width: 760px){ .pbw .pbw-disc{ right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 9px); font-size: 9px; } }
 html.hx-app .h3d-ui .hx-credits{ top: calc(var(--hxa-tbh, var(--hx-tb, 64px)) + 6px); bottom: auto !important; right: max(10px, env(safe-area-inset-right, 0px)); }
+/* folding phones opened (561 to 760 px wide; owner, Nov 2026: the walk pill grew into a big circle over the headline,
+   "the bottom nav bar no need so big"): the walk pill keeps its own size above the menu, never stretched by a top and
+   a bottom at once, and the menu is one slim row, each icon beside its word */
+@media (min-width: 561px) and (max-width: 760px){
+  html.hx-app .h3d-ui .hx-homes.hx-two{ top: auto !important; left: 16px; right: 16px; max-width: 520px; margin: 0 auto; }
+  html.hx-app .hxa-menu{ padding: 5px 8px calc(5px + env(safe-area-inset-bottom, 0px)); gap: 4px; }
+  html.hx-app .hxa-menu .hxa-m{ flex-direction: row; gap: 7px; min-height: 40px; padding: 0 6px; border-radius: 12px; font-size: 10px; letter-spacing: 0.08em; }
+  html.hx-app .hxa-menu .hxa-m-ic svg{ width: 17px; height: 17px; }
+  html.hx-app .hxa-menu .hxa-m-l{ white-space: nowrap; }
+  html.hx-app .hxa-menu .hxa-m.on::after{ bottom: 1px; }
+  html.hx-app .hxa-menu .hxa-wa{ width: 34px; height: 34px; }
+}

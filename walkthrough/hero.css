@@ -918,3 +918,29 @@ html.hx-app .h3d-ui .hx-credits{ top: calc(var(--hxa-tbh, var(--hx-tb, 64px)) + 
   html.hx-app .hxa-menu .hxa-m.on::after{ bottom: 1px; }
   html.hx-app .hxa-menu .hxa-wa{ width: 34px; height: 34px; }
 }
+/* the walk pill and the bottom menu smaller and quieter on folds, tablets and desktop (owner, Nov 2026: "these no need
+   so big too", "we need it look classy, smaller size please, and the nav bar") */
+@media (min-width: 561px){
+  html.hx-app .h3d-ui .hx-homes.hx-two{ gap: 3px; padding: 3px; box-shadow: 0 8px 22px rgba(20,10,5,0.28); }
+  html.hx-app .h3d-ui .hx-homes.hx-two .hx-walk{ flex: 0 0 auto; gap: 6px; padding: 6px 14px; font-size: 15px; min-height: 34px; }
+  html.hx-app .hx-homes.hx-two .hx-walk-ic{ width: 30px; height: 30px; }
+  html.hx-app .hx-homes.hx-two .hx-walk-ic svg{ width: 16px; height: 16px; }
+  html.hx-app .hx-homes.hx-two .hx-walk-l{ font-size: 14.5px; }
+  html.hx-app .hx-homes.hx-two .hx-walk-tx{ padding: 0 6px 0 2px; }
+  html.hx-app .hx-homes.hx-two .hx-walk-k{ display: none; }
+  html.hx-app .h3d-ui .hx-homes.hx-two{ max-width: max-content; }
+}
+@media (min-width: 761px){
+  html.hx-app .hxa-menu{ padding: 3px; gap: 2px; }
+  html.hx-app .hxa-menu .hxa-m{ padding: 7px 13px; min-height: 0; font-size: 10px; letter-spacing: 0.14em; gap: 6px; }
+  html.hx-app .hxa-menu .hxa-m-ic svg{ width: 14px; height: 14px; }
+  html.hx-app .hxa-menu .hxa-wa{ width: 30px; height: 30px; }
+  html.hx-app .hxa-menu .hxa-wa svg{ width: 16px; height: 16px; }
+}
+@media (min-width: 561px) and (max-width: 760px){
+  html.hx-app .hxa-menu{ padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px)); }
+  html.hx-app .hxa-menu .hxa-m{ min-height: 34px; font-size: 9.5px; gap: 6px; }
+  html.hx-app .hxa-menu .hxa-m-ic svg{ width: 15px; height: 15px; }
+  html.hx-app .hxa-menu .hxa-wa{ width: 30px; height: 30px; }
+}
+@media (pointer: coarse) and (min-width: 761px){ html.hx-app .hxa-menu .hxa-m{ min-height: 36px; } }   /* touch tablets: still an easy tap */

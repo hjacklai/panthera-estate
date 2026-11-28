@@ -23,7 +23,7 @@ body::before{ content: ''; position: fixed; inset: 0; z-index: 1; pointer-events
 .hometoggle.dim{ opacity: .38; }
 .hometoggle.dim:hover, .hometoggle.dim:focus-within{ opacity: 1; }
 
-.wt-mono{ font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; }
+.wt-mono{ font-family: var(--sans); font-size: 12.5px; letter-spacing: 0.01em;  font-variant-numeric: tabular-nums; }
 
 /* loader */
 .loader{ position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; background: var(--cream); color: var(--ink);
@@ -33,8 +33,8 @@ body::before{ content: ''; position: fixed; inset: 0; z-index: 1; pointer-events
 
 /* the site's logo ribbon, fixed over the 3D page */
 .topbar{ position: fixed; top: 0; left: 0; right: 0; }
-.hud{ font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink);
-  border: 1px solid var(--rule); border-radius: 999px; padding: 6px 12px; white-space: nowrap; }
+.hud{ font-family: var(--sans); font-size: 11.5px; letter-spacing: 0.01em;  color: var(--ink);
+  border: 1px solid var(--rule); border-radius: 999px; padding: 6px 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .hud b{ font-weight: 500; color: var(--ink-deep); }
 .hud i{ font-style: normal; opacity: .4; margin: 0 .65em; }
 
@@ -93,7 +93,7 @@ body::before{ content: ''; position: fixed; inset: 0; z-index: 1; pointer-events
   .intro{ top: calc(108px + env(safe-area-inset-top, 0px)); transform: none; left: 16px; right: 16px; max-width: none; padding: 14px 16px 12px; border-radius: 14px; }
   .intro h1{ font-size: 34px; }
   .intro p{ font-size: 13.5px; line-height: 1.5; }
-  .intro .eyebrow{ font-size: 10px; letter-spacing: .12em; }
+  .intro .eyebrow{ font-size: 11.5px; letter-spacing: 0.01em; }
   .titleblock{ display: none; }
   .caption{ left: 16px; right: 16px; max-width: none; bottom: 30px; }
   .caption p{ font-size: 18px; }
@@ -196,8 +196,8 @@ body::before{ content: ''; position: fixed; inset: 0; z-index: 1; pointer-events
 .intro{ pointer-events: none; }
 /* the scroll cue as a terracotta pill with a bobbing arrow, easy to see (owner, Nov 2026: "show the scroll more obvious, like arrow") */
 .scrollcue{ display: inline-flex; align-items: center; gap: 10px; margin-top: 16px; padding: 9px 16px 9px 18px; border: 0; border-radius: 999px;
-  background: var(--terra-2, #8A4638); color: var(--cream, #F2E9DF); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; box-shadow: 0 10px 22px -12px rgba(28,23,20,0.5); }
+  background: var(--terra-2, #8A4638); color: var(--cream, #F2E9DF); font-size: 12.5px; letter-spacing: 0.01em; box-shadow: 0 10px 22px -12px rgba(28,23,20,0.5); }
 .scrollcue .sc-arrow{ display: inline-block; font-size: 15px; line-height: 1; letter-spacing: 0; animation: sc-bob 1.4s ease-in-out infinite; }
 @keyframes sc-bob{ 0%, 100%{ transform: translateY(-2px); } 50%{ transform: translateY(3px); } }
-@media (max-width: 760px){ .scrollcue{ margin-top: 10px; padding: 8px 14px 8px 16px; font-size: 10.5px; } }
+@media (max-width: 760px){ .scrollcue{ margin-top: 10px; padding: 8px 14px 8px 16px; font-size: 12px; } }
 @media (prefers-reduced-motion: reduce){ .scrollcue .sc-arrow{ animation: none; } }

@@ -839,7 +839,7 @@ export async function start(o) {
     },
   };
   let tourP = null;
-  const tour = () => tourP || (tourP = import(base + 'explore.js?v=41').then(m => m.createTour(ctx)).catch(e => { tourP = null; throw e; }));
+  const tour = () => tourP || (tourP = import(base + 'explore.js?v=43').then(m => m.createTour(ctx)).catch(e => { tourP = null; throw e; }));
   function intent(h) { tour().then(t => t.prefetch(h)).catch(() => {}); }
   // the tour's files fetched (and its modules compiled, not run) as soon as the intro settles, at low priority: the
   // background build above, or a tap on Walk inside, then finds them on the device instead of a chain of 3-4 round
@@ -848,11 +848,11 @@ export async function start(o) {
   function warmTour(h) {   // (its once-only mark is on the function itself: finishIntro may call it before this line has run)
     if (warmTour.done || !APP || o.careful) return; warmTour.done = true;
     const link = (href, cors) => { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = href; l.setAttribute('fetchpriority', 'low'); if (cors) l.crossOrigin = ''; document.head.appendChild(l); };
-    ['explore.js?v=41', 'walk.js?v=161&lib=1', 'estate.js?v=38', 'tropical.js?v=2', 'furniture.js?v=14', 'car.js?v=4'].forEach(u => link(base + u));
+    ['explore.js?v=43', 'walk.js?v=162&lib=1', 'estate.js?v=38', 'tropical.js?v=2', 'furniture.js?v=14', 'car.js?v=4'].forEach(u => link(base + u));
     try {
       for (const a of ['lines/LineSegments2.js', 'lines/LineSegmentsGeometry.js', 'lines/LineMaterial.js', 'geometries/RoundedBoxGeometry.js']) link(import.meta.resolve('three/addons/' + a), true);
     } catch (e) { /* no import.meta.resolve: the tour fetches them itself */ }
-    const data = ['walk-hud.css?v=13', `${h}.json?v=10`, `${h}_detail.json?v=5`, `${h}_fittings.json?v=7`, 'bungalow_furniture.json?v=14', 'semid_cars.json?v=1',
+    const data = ['walk-hud.css?v=15', `${h}.json?v=10`, `${h}_detail.json?v=5`, `${h}_fittings.json?v=7`, 'bungalow_furniture.json?v=14', 'semid_cars.json?v=1',
       'estate.json?v=25', 'parapets.json?v=1', `tour_${h}.json?v=11`].concat(h === 'semid' ? ['semid_lights.json?v=5', 'semid_furniture.json?v=15'] : []);
     for (const u of data) fetch(base + u, { priority: 'low' }).then(r => r.blob()).catch(() => {});
   }

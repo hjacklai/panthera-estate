@@ -131,7 +131,7 @@ const PACK_P = LIB ? Promise.resolve(opts.pack || null)   // embedded: the hero'
       opt(J('./estate.json?v=25'), null),                                           // the estate, for the road view and the bird's-eye
       PACK_P ? null : opt(J(`./${other}.json?v=10`), null), PACK_P ? null : opt(J(`./${other}_detail.json?v=5`), null),   // the other home (not with the pack)
       import('./car.js?v=4').catch(() => null),                                    // the detailed car (falls back to a simple one)
-      Promise.race([document.fonts.load('500 40px "JetBrains Mono"'), new Promise(r => setTimeout(r, 1500))]).catch(() => null),
+      Promise.race([document.fonts.load('500 40px "Inter Tight"'), new Promise(r => setTimeout(r, 1500))]).catch(() => null),
       BAKE ? null : opt(J(`./tour_${HOME}.json?v=11${/[?&]tourdev/.test(QS) ? '&t=' + Date.now() : ''}`), null),   // the room-by-room tour
       opt(J('./parapets.json?v=1'), null),                                         // balcony half-wall grooves
       SEMID ? opt(J('./semid_lights.json?v=5'), []) : [],                          // E-01 lights, fans, wall lights, air-con
@@ -2075,7 +2075,7 @@ function label(text, sub, x, z, y, size = 0.24, mirror = false) {
     ? [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')]
     : [text];
   const fs = 64, c = document.createElement('canvas'), g = c.getContext('2d');
-  const f1 = `500 ${fs}px "JetBrains Mono", monospace`, f2 = `400 ${Math.round(fs * 0.8)}px "JetBrains Mono", monospace`;
+  const f1 = `500 ${fs}px "Inter Tight", sans-serif`, f2 = `400 ${Math.round(fs * 0.8)}px "Inter Tight", sans-serif`;
   g.font = f1; const w1 = Math.max(...lines.map(s => g.measureText(s).width));
   g.font = f2; const w2 = sub ? g.measureText(sub).width : 0;
   const lh = fs * 1.12;

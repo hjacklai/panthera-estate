@@ -237,7 +237,7 @@ export async function start(o) {
   // ---------- scene ----------
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xF3E7D6);
-  scene.fog = new THREE.Fog(0xF3E7D6, 210, 1500);   // a soft haze over the far side and the plantation, as an aerial photo has (was from 380 m)
+  scene.fog = new THREE.Fog(0xF3E7D6, 150, 1300);   // a soft haze over the far side and the plantation, as an aerial photo has (was 380-1500 m)
   const roomEnv = await envP;
   scene.environment = roomEnv;
   const lod = await masksP, masks = lod && lod.ver === BAKE_VER ? lod[lite ? 'lite' : 'full'] : null;
@@ -745,10 +745,10 @@ export async function start(o) {
       vec2 hw = vHxW.xz;
       float n1 = hxNoise( hw * 0.055 ), n2 = hxNoise( hw * 0.016 + 3.1 ), n3 = hxNoise( hw * 0.23 + 7.7 );
       float hl = dot( hc, vec3( 0.2126, 0.7152, 0.0722 ) );
-      vec3 g = mix( vec3( hl ), hc, 0.86 ) * mix( 0.8, 1.12, 0.5 * n1 + 0.3 * n2 + 0.2 * n3 );
-      float dry = smoothstep( 0.62, 0.9, n2 * 0.7 + n3 * 0.3 ) * 0.3 * smoothstep( 0.6, 0.85, hny );
+      vec3 g = mix( vec3( hl ), hc, 0.76 ) * mix( 0.68, 1.16, 0.5 * n1 + 0.3 * n2 + 0.2 * n3 );
+      float dry = smoothstep( 0.5, 0.85, n2 * 0.7 + n3 * 0.3 ) * 0.45 * smoothstep( 0.6, 0.85, hny );
       g = mix( g, vec3( 1.0, 0.86, 0.5 ) * hl * 1.25, dry );
-      vec3 t = mix( vec3( hl ), hc, 0.84 ) * mix( 0.88, 1.05, hxNoise( hw * 0.11 + 1.7 ) ) * mix( 0.96, 1.03, n3 );
+      vec3 t = mix( vec3( hl ), hc, 0.72 ) * vec3( 0.97, 1.0, 1.04 ) * mix( 0.8, 1.04, hxNoise( hw * 0.11 + 1.7 ) ) * mix( 0.94, 1.03, n3 );
       diffuseColor.rgb = mix( mix( hc, g, hGreen ), t, hTerra );
     }
   }`;
@@ -934,7 +934,7 @@ float hxNoise( vec2 p ) {
     settleMix() { pRaw = progressNow(); mixTick(0); m = mWant; mCss = ''; mixTick(0); },   // all 3D now (the photo dissolve may not have run)
     app: APP, homeOff: () => offNow(false),
     restore(pose) {   // the hero's own camera and fog again, at the current scroll position (held or not, as it is)
-      camera.up.set(0, 1, 0); camera.near = 2; camera.far = 6000; scene.fog.near = 210; scene.fog.far = 1500;
+      camera.up.set(0, 1, 0); camera.near = 2; camera.far = 6000; scene.fog.near = 150; scene.fog.far = 1300;
       if (rigOn && pose) rig.fromPose(pose.pos, pose.tgt, pose.fov, pose.off);   // app mode: the camera stays where the move left it
       pRaw = progressNow(); s = pRaw; if (reduced) { still = stillFor(s); s = STILLS[still]; }
       place(s); render(); dirty = true;

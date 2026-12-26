@@ -575,7 +575,11 @@ export async function start(o) {
     });
     layoutPins(end);
   }
-  function render() { renderer.toneMappingExposure = expo; sky.position.copy(camera.position); renderer.render(scene, camera); if (ao) ao.render(); frames++; }
+  // the haze starts just short of the lot, whatever the zoom: the homes stay crisp, the land beyond softens (phones look
+  // from twice as far, where a fixed start dimmed the estate itself)
+  const fogFit = () => { const n = Math.max(120, camera.position.distanceTo(LOT_C) * 0.8); scene.fog.near = n; scene.fog.far = n + 1150; };
+  function render() { if (scene.fog && !held && !hero.classList.contains('hx-leave')) fogFit();   // not while the Location move or a tour has the camera (they set their own)
+   renderer.toneMappingExposure = expo; sky.position.copy(camera.position); renderer.render(scene, camera); if (ao) ao.render(); frames++; }
 
   // ---------- the photo into the 3D ----------
   // m: how much of the 3D shows over the photo. It follows the scroll (damped), so scrolling back brings the photo
@@ -745,7 +749,7 @@ export async function start(o) {
       vec2 hw = vHxW.xz;
       float n1 = hxNoise( hw * 0.055 ), n2 = hxNoise( hw * 0.016 + 3.1 ), n3 = hxNoise( hw * 0.23 + 7.7 );
       float hl = dot( hc, vec3( 0.2126, 0.7152, 0.0722 ) );
-      vec3 g = mix( vec3( hl ), hc, 0.76 ) * mix( 0.68, 1.16, 0.5 * n1 + 0.3 * n2 + 0.2 * n3 );
+      vec3 g = mix( vec3( hl ), hc, 0.78 ) * mix( 0.8, 1.2, 0.5 * n1 + 0.3 * n2 + 0.2 * n3 );
       float dry = smoothstep( 0.5, 0.85, n2 * 0.7 + n3 * 0.3 ) * 0.45 * smoothstep( 0.6, 0.85, hny );
       g = mix( g, vec3( 1.0, 0.86, 0.5 ) * hl * 1.25, dry );
       vec3 t = mix( vec3( hl ), hc, 0.72 ) * vec3( 0.97, 1.0, 1.04 ) * mix( 0.8, 1.04, hxNoise( hw * 0.11 + 1.7 ) ) * mix( 0.94, 1.03, n3 );

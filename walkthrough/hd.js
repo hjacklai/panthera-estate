@@ -260,8 +260,12 @@ export function createHD({ THREE, renderer, res = null, lite = false, base = './
     }
     if (t.rough && o.rough !== false) { m.roughnessMap = xf(S, 'rough', o); m.roughness = Math.min(4, m.roughness / S.rough); }
     if (t.ao && o.ao !== false) { m.aoMap = xf(S, 'ao', o); m.aoMapIntensity = o.aoIntensity ?? 1; }
-    if (o.world) m.onBeforeCompile = WORLD_UV;
-    else if (o.grass) m.onBeforeCompile = GRASS;
+    const base = o.world ? WORLD_UV : o.grass ? GRASS : null;
+    if (base) {   // a page's own patch (hero.js: lawns and roofs from the air) runs after the mapping
+      const extra = m.userData.hxPatch;
+      m.onBeforeCompile = extra ? (sh, r) => { base(sh, r); extra(sh, r); } : base;
+      if (extra) { const key = (o.world ? 'hd-world' : 'hd-grass') + '|hx-real'; m.customProgramCacheKey = () => key; }
+    }
     m.userData.hd = S.name; m.needsUpdate = true;
     if (o.dispose !== false) for (const x of old) if (!x.userData.hd && x !== m.map) x.dispose();   // the drawn texture it replaced
   }

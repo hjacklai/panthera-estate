@@ -55,6 +55,10 @@
   pointer-events: auto; -webkit-tap-highlight-color: transparent;
 }
 .hx-pin.on{ opacity: 1; visibility: visible; transition: opacity .35s ease, visibility 0s; }
+/* no flicker while panning (owner, Dec 2026): each icon on its own layer, and no glass blur while the camera moves
+   (re-blurring the moving 3D under it every frame shimmers, worst on iPhones): a plain fill of the same tone instead */
+.hx-pin.on{ will-change: transform; }
+.hx-moving .hx-feat .hx-feat-ic{ -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(242,233,223,0.86); }
 .hx-pin-l{
   order: 0; display: block; white-space: nowrap;
   padding: 6px 11px 6px; border-radius: 999px;

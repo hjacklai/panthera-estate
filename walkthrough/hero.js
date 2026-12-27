@@ -12,10 +12,10 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { fetchPack } from './pack.js?v=4';
-import { createHD } from './hd.js?v=11';
+import { createHD } from './hd.js?v=12';
 import { BAKE_VER, BAKE_REV } from './versions.js?v=8';
 import { buildHeroEstate } from './hero-lod.js?v=4';
-import { createTod } from './hero-tod.js?v=12';
+import { createTod } from './hero-tod.js?v=13';
 import { createOrbit } from './hero-orbit.js?v=2';
 import { createRig } from './hero-rig.js?v=6';
 
@@ -98,7 +98,7 @@ export async function start(o) {
   const SEL = s => hero.querySelector(s);
   const bg = SEL('.hero-bg');
   // loop state (frames run only once everything below is built)
-  let snapT = 0, s = 0, raf = 0, last = 0, dirty = true, visible = true, scrolledAt = 0, still = -1, slow = 0, okF = 0, frames = 0, live = false, held = false;
+  let snapT = 0, s = 0, raf = 0, last = 0, dirty = true, visible = true, scrolledAt = 0, still = -1, slow = 0, okF = 0, frames = 0, live = false, held = false, movingCls = false, movingClsT = 0;
   // movingAt: the last frame the camera, the dissolve or the intro moved (quiet() waits for it to be a while ago).
   // introMs, lineMs: the intro's and its lines' own clocks, advanced per frame (see frame()); frameMs: the usual frame
   let movingAt = 0, introMs = 0, lineMs = 0, frameMs = 1000 / 60;
@@ -202,8 +202,8 @@ export async function start(o) {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: AA, powerPreference: 'high-performance', alpha: false });
   } catch (e) { fail(e); return; }
   if (!renderer.capabilities.isWebGL2) { renderer.dispose(); fail(new Error('no WebGL2')); return; }
-  const DPR_MAX = Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2);   // phones sharper (was 1.25); the slow-frame step below brings it back down when a phone can't keep up
-  let dpr = DPR_MAX, dprLock = false;   // dprLock: the frame times stepped it down, so it no longer steps back up
+  const DPR_MAX = Math.min(window.devicePixelRatio || 1, lite ? 1.75 : 2);   // dynamic resolution (owner, Dec 2026): as sharp as each device holds, measured at load, stepped down while frames run slow, back up at rest   // phones sharper (was 1.25); the slow-frame step below brings it back down when a phone can't keep up
+  let dpr = DPR_MAX, dprLock = false, dprDrops = 0;   // dprLock: stepped down three times, so it stays down (no see-saw)
   const BUDGET = 22;   // ms for one opening frame, drawn and waited for (see the measure before the first frame)
   renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -214,7 +214,7 @@ export async function start(o) {
   // pace: each photo map uploaded on its own, when the camera is still and the browser idle (see quiet)
   const hd = createHD({ THREE, renderer, res: '1k', lite: true, base: base + 'hd/', pace: () => quiet(300).then(() => new Promise(r => idle(r, { timeout: 1000 }))), onChange: () => { renderer.compileAsync(scene, camera).catch(() => {}).then(() => { dirty = true; need(); }); } });
   // the pack and (desktop) the golden sky, in parallel
-  const packP = fetchPack({ base: base + 'bake/', ver: BAKE_VER, tier: lite ? 512 : 1024, priority: 'high', rev: BAKE_REV });
+  const packP = fetchPack({ base: base + 'bake/', ver: BAKE_VER, tier: o.tex || (lite ? 512 : 1024), priority: 'high', rev: BAKE_REV });
   // the aerial copy's visibility result, saved ahead (saves the 2-3 s id render on phones); optional
   const masksP = o.flag === 'lodlive' ? Promise.resolve(null) : fetch(base + `bake/hero-lod.${BAKE_VER}.json?v=${BAKE_REV}`).then(r => (r.ok ? r.json() : null)).catch(() => null);
   const goldenP = lite ? null : hd.sky('golden');
@@ -240,8 +240,13 @@ export async function start(o) {
   scene.fog = new THREE.Fog(0xF3E7D6, 150, 1300);   // a soft haze over the far side and the plantation, as an aerial photo has (was 380-1500 m)
   const roomEnv = await envP;
   scene.environment = roomEnv;
-  const lod = await masksP, masks = lod && lod.ver === BAKE_VER ? lod[lite ? 'lite' : 'full'] : null;
-  const est = buildHeroEstate({ THREE, renderer, pack, mergeGeometries, lite, aniso: lite ? 4 : 8, prune: o.flag !== 'full', masks });   // ?hero=full: no pruning (for comparing)
+  const lod = await masksP, low = !!(o.careful || (navigator.deviceMemory && navigator.deviceMemory <= 2)),
+    masks = lod && lod.ver === BAKE_VER ? lod[low ? 'lite' : 'full'] : null;   // phones keep the full detail too (owner, Dec 2026: "high polygon count"): window frames, railings, trims, ~40k triangles; only data saver and 2 GB phones go without
+  // photo textures from the air (owner, Dec 2026: "higher quality textures"), fetched once the 3D is interactive:
+  // desktops and tablets the lot (~2.4 MB), phones the roofs and roads (~0.8 MB), data saver none
+  const HD_SETS = new Set(low ? [] : lite && (o.tex || 512) < 1024 ? ['roof_tile', 'asphalt'] : ['roof_tile', 'asphalt', 'grass', 'concrete_paving', 'render_ext']);
+  const ANISO = Math.min(renderer.capabilities.getMaxAnisotropy(), lite ? 8 : 16);   // sharp ground at a glancing view
+  const est = buildHeroEstate({ THREE, renderer, pack, mergeGeometries, lite, hdSets: HD_SETS, aniso: ANISO, prune: o.flag !== 'full', masks });   // ?hero=full: no pruning (for comparing)
   scene.add(est.root);
   const CENTRE = V(-42, 0, 48), LOT_C = V(-44.5, 0, 48.5);   // LOT_C: the middle of the lot (x -89..0, z 0..97)
   // the land beyond the estate's own ground, well below it (so the dry pond keeps its depth), lost in the fog
@@ -413,7 +418,9 @@ export async function start(o) {
     const floor = Math.min(H - 8, menuEl ? menuEl.getBoundingClientRect().top - sr.top - 8 : H - 8);
     const hit = (r, q) => r.r > q.l && r.l < q.r && r.b > q.t && r.t < q.b;
     if (APP && copyRect && !html.matches('.hxa-cap-on, .hxa-open')) placed.push(copyRect);
-    for (const p of [...pins].sort((a, b) => a.prio - b.prio)) {
+    // a pin already showing keeps its place against one about to show (owner, Dec 2026: "icon flickering when panning"):
+    // two pins sliding past each other no longer swap on and off every frame
+    for (const p of [...pins].sort((a, b) => (b.on - a.on) || a.prio - b.prio)) {
       if (APP && (p.feat || p.go)) {   // app mode (owner, Nov 2026): every icon stays on screen and tappable, from any view
         const on = show && !!p.world && (!p.only || (p.only === 'phone') === (W <= 760));   // phone-only or wide-only icons
         if (on) {
@@ -439,12 +446,17 @@ export async function start(o) {
             }
           }
           if (!free) free = !placed.some(o => hit(rect(), o));
-          if (free) {
-            placed.push(rect());
-            p.b.classList.toggle('edge', edge);
-            p.b.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
+          // a moment's overlap does not hide it, nor a moment's room show it: hidden after 12 crowded frames, shown
+          // again after 4 clear ones
+          p.bn = free ? 0 : (p.bn || 0) + 1; p.fn = free ? (p.fn || 0) + 1 : 0;
+          const keep = free ? p.on || p.fn >= 4 || !p.seen : p.on && p.bn < 12;
+          if (keep) {
+            if (free) placed.push(rect());
+            if (edge !== p.edge) { p.edge = edge; p.b.classList.toggle('edge', edge); }
+            const tf = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
+            if (tf !== p.tf) { p.tf = tf; p.b.style.transform = tf; }
           }
-          p.free = free;
+          p.free = keep; p.seen = true;
         }
         const vis = on && p.free !== false;
         if (vis !== p.on) { p.on = vis; p.b.classList.toggle('on', vis); p.b.tabIndex = vis ? 0 : -1; }
@@ -666,9 +678,11 @@ export async function start(o) {
     // through the last centimetres of a glide (the rig's tail runs on for seconds at well under a pixel a frame)
     const shift = camera.position.distanceTo(camWas) + tgt.distanceTo(tgtWas); camWas.copy(camera.position); tgtWas.copy(tgt);
     if (introT0 != null || (m > 0 && m < 0.999) || (lineT0 != null && lineMs < LINES_APP[1][1]) || (moving && shift > 0.03)) movingAt = now;
+    // while the camera moves the icons drop their glass blur (re-blurring a moving 3D under them every frame is what shimmers)
+    const mv = moving && shift > 0.03; if (mv !== movingCls) { movingCls = mv; if (mv) { clearTimeout(movingClsT); ui.classList.add('hx-moving'); } else movingClsT = setTimeout(() => ui.classList.remove('hx-moving'), 250); }
     if (moving) {   // adaptive resolution, as walk.js adapt()
       if (dt > 0.026 && dt < 0.09) slow++; else if (dt < 0.02) okF++;
-      if (slow > 20 && slow > okF * 0.5) { if (dpr > 1.01) { dpr = Math.max(1, dpr - 0.25); dprLock = true; renderer.setPixelRatio(dpr); resize(); } slow = okF = 0; }
+      if (slow > 20 && slow > okF * 0.5) { if (dpr > 1.01) { dpr = Math.max(1, dpr - 0.25); if (++dprDrops >= 3) dprLock = true; renderer.setPixelRatio(dpr); resize(); if (!dprLock) quiet(2500).then(() => stepUp()); } slow = okF = 0; }
       if (okF > 400) slow = okF = 0;
       need();
     } else {
@@ -769,11 +783,11 @@ float hxNoise( vec2 p ) {
       if (!m || !m.isMeshStandardMaterial || realDone.has(m) || m.userData.hxReal) continue;
       realDone.add(m); m.userData.hxReal = true;
       const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
-      m.onBeforeCompile = (sh, r) => {
-        if (prev) prev.call(m, sh, r);
+      const patch = m.userData.hxPatch = sh => {   // hd.js runs it after its own mapping when a photo set arrives
         sh.vertexShader = 'varying vec3 vHxW;\nvarying vec3 vHxN;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + REAL_V);
         sh.fragmentShader = 'varying vec3 vHxW;\nvarying vec3 vHxN;\n' + sh.fragmentShader.replace('#include <common>', '#include <common>' + REAL_C).replace('#include <color_fragment>', '#include <color_fragment>' + REAL_F);
       };
+      m.onBeforeCompile = (sh, r) => { if (prev) prev.call(m, sh, r); patch(sh); };
       m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + '|hx-real';
       m.needsUpdate = true;
     }
@@ -829,10 +843,10 @@ float hxNoise( vec2 p ) {
   });
 
   // later, when idle (and, in app mode, once the intro glide has ended and the camera has come to rest): the golden sky
-  // on phones, photo maps on desktop
+  // on phones, the photo maps
   introDone.then(() => quiet(800)).then(() => idle(() => {
     if (lite && !o.careful && todName === 'golden') todCtl.set('golden', true);   // data saver: no extra sky download
-    if (!lite) { for (const u of est.hdUses) hd.use(u.mat, u.set, u.o); hd.start(); }
+    if (est.hdUses.length) { for (const u of est.hdUses) hd.use(u.mat, u.set, u.o); hd.start(); }
   }, { timeout: 2000 }));
   // sharpness back up once the camera rests, if the opening measure took it down and the GPU has room for the next step
   const stepUp = () => {
@@ -898,7 +912,7 @@ float hxNoise( vec2 p ) {
     },
   };
   let tourP = null;
-  const tour = () => tourP || (tourP = import(base + 'explore.js?v=43').then(m => m.createTour(ctx)).catch(e => { tourP = null; throw e; }));
+  const tour = () => tourP || (tourP = import(base + 'explore.js?v=44').then(m => m.createTour(ctx)).catch(e => { tourP = null; throw e; }));
   function intent(h) { tour().then(t => t.prefetch(h)).catch(() => {}); }
   // the tour's files fetched (and its modules compiled, not run) as soon as the intro settles, at low priority: the
   // background build above, or a tap on Walk inside, then finds them on the device instead of a chain of 3-4 round
@@ -907,7 +921,7 @@ float hxNoise( vec2 p ) {
   function warmTour(h) {   // (its once-only mark is on the function itself: finishIntro may call it before this line has run)
     if (warmTour.done || !APP || o.careful) return; warmTour.done = true;
     const link = (href, cors) => { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = href; l.setAttribute('fetchpriority', 'low'); if (cors) l.crossOrigin = ''; document.head.appendChild(l); };
-    ['explore.js?v=43', 'walk.js?v=162&lib=1', 'estate.js?v=38', 'tropical.js?v=2', 'furniture.js?v=14', 'car.js?v=4'].forEach(u => link(base + u));
+    ['explore.js?v=44', 'walk.js?v=163&lib=1', 'estate.js?v=38', 'tropical.js?v=2', 'furniture.js?v=14', 'car.js?v=4'].forEach(u => link(base + u));
     try {
       for (const a of ['lines/LineSegments2.js', 'lines/LineSegmentsGeometry.js', 'lines/LineMaterial.js', 'geometries/RoundedBoxGeometry.js']) link(import.meta.resolve('three/addons/' + a), true);
     } catch (e) { /* no import.meta.resolve: the tour fetches them itself */ }

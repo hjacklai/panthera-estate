@@ -23,7 +23,7 @@
   // keep in step with the import maps in walkthrough/index.html and tools/bake.html
   var THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
   var ADDONS = 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/';
-  var V = '147';   // bump with any hero file change
+  var V = '148';   // bump with any hero file change
   var BAKE_Q = '?v=9';   // the bake files' stamp: keep in step with versions.js BAKE_REV (bump with every rebake)
 
   // English strings (hx.*), merged into the site's I18N where missing. BM and ZH live in app.js (I18N.bm, I18N.zh);
@@ -90,6 +90,10 @@
     (nav.deviceMemory && nav.deviceMemory < 2) || mm('(prefers-reduced-data: reduce)');
   var lite = careful || flag === 'lite' || mm('(pointer: coarse)') || (nav.deviceMemory && nav.deviceMemory <= 4) || mm('(max-width: 760px)');
   var reduced = flag === 'still' || mm('(prefers-reduced-motion: reduce)');
+  // textures by device (owner, Dec 2026: "ensure optimal loading for different device"): phones the 512 px set,
+  // desktops 1024; tablets (a touch screen at least 768 px on its short side, not data saver, not a 4 GB device) 1024 too
+  var shortSide = Math.min(screen.width || 0, screen.height || 0);
+  var tex = !lite || (!careful && flag !== 'lite' && !(nav.deviceMemory && nav.deviceMemory <= 4) && shortSide >= 768) ? 1024 : 512;
   if (!app || careful) unApp();   // the scrolling page (and the data-saver opt-in) keep the page as it is
 
   // ---- the runway: the hero becomes a sticky stage over about three screens of scroll ----
@@ -151,7 +155,7 @@
     addLink('preconnect', 'https://cdn.jsdelivr.net', { crossorigin: '' });
     addLink('modulepreload', THREE_URL, { crossorigin: '' });
     // as hero.js imports them (keep in step with its import lines: a stale ?v= here is a second, wasted download)
-    var VER = { 'hero.js': V, 'hero-lod.js': '4', 'hero-tod.js': '12', 'hero-orbit.js': '2', 'hero-rig.js': '6', 'pack.js': '4', 'hd.js': '11', 'versions.js': '8' };
+    var VER = { 'hero.js': V, 'hero-lod.js': '4', 'hero-tod.js': '13', 'hero-orbit.js': '2', 'hero-rig.js': '6', 'pack.js': '4', 'hd.js': '12', 'versions.js': '8' };
     // and the ones hero.js imports later (one module hop or the first frame later; keep in step with its import() lines):
     // the neighbourhood, the breeze (not with reduced motion) and, in app mode, the menu and panels
     VER['hero-context.js'] = '14';
@@ -165,7 +169,7 @@
     // once hero.js has run. Exactly the URLs and fetch mode pack.js, hero.js and hd.js ask for, so they reuse these
     // (keep 'e1' in step with versions.js BAKE_VER and BAKE_Q with BAKE_REV, the tier with hero.js, the sky file with hd.js 'golden')
     var pre = function (u) { addLink('preload', base + u, { as: 'fetch', crossorigin: 'anonymous', fetchpriority: 'high' }); };
-    ['bake/estate.e1.json', 'bake/estate.e1.bin.gz', 'bake/estate.e1.tex' + (lite ? 512 : 1024) + '.bin', 'bake/hero-lod.e1.json'].forEach(function (u) { pre(u + BAKE_Q); });
+    ['bake/estate.e1.json', 'bake/estate.e1.bin.gz', 'bake/estate.e1.tex' + tex + '.bin', 'bake/hero-lod.e1.json'].forEach(function (u) { pre(u + BAKE_Q); });
     if (!lite) pre('hd/sky/qwantani_sunset_puresky_1k.rgbe.gz?v=1');   // hd.js skyFile(), SKY_REV
   }
   function load() {
@@ -176,7 +180,7 @@
     addLink('stylesheet', base + 'hero.css?v=' + V);
     hero.classList.add('hx-on');
     import(base + 'hero.js?v=' + V).then(function (m) {
-      return m.start({ app: app, hero: hero, runway: runway, base: base, lite: lite, careful: careful, reduced: reduced, t: t, fail: fail, flag: flag });
+      return m.start({ app: app, hero: hero, runway: runway, base: base, lite: lite, tex: tex, careful: careful, reduced: reduced, t: t, fail: fail, flag: flag });
     }).catch(fail);
   }
   // after the poster has painted and the page is idle, and only while the hero is on screen
@@ -200,7 +204,7 @@
     io.observe(runway || hero);
   }
 
-  window.__hx = { t: t, EN: EN, lite: lite, careful: careful, reduced: reduced, fail: fail, load: load };
+  window.__hx = { t: t, EN: EN, lite: lite, tex: tex, careful: careful, reduced: reduced, fail: fail, load: load };
 
   if (careful) {   // poster, plus an opt-in button
     hero.setAttribute('data-hx', 'optin');

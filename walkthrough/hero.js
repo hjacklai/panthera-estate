@@ -237,7 +237,7 @@ export async function start(o) {
   // ---------- scene ----------
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xF3E7D6);
-  scene.fog = new THREE.Fog(0xF3E7D6, 380, 1500);
+  scene.fog = new THREE.Fog(0xF3E7D6, 150, 1300);   // a soft haze over the far side and the plantation, as an aerial photo has (was 380-1500 m)
   const roomEnv = await envP;
   scene.environment = roomEnv;
   const lod = await masksP, masks = lod && lod.ver === BAKE_VER ? lod[lite ? 'lite' : 'full'] : null;
@@ -575,7 +575,11 @@ export async function start(o) {
     });
     layoutPins(end);
   }
-  function render() { renderer.toneMappingExposure = expo; sky.position.copy(camera.position); renderer.render(scene, camera); if (ao) ao.render(); frames++; }
+  // the haze starts just short of the lot, whatever the zoom: the homes stay crisp, the land beyond softens (phones look
+  // from twice as far, where a fixed start dimmed the estate itself)
+  const fogFit = () => { const n = Math.max(120, camera.position.distanceTo(LOT_C) * 0.8); scene.fog.near = n; scene.fog.far = n + 1150; };
+  function render() { if (scene.fog && !held && !hero.classList.contains('hx-leave')) fogFit();   // not while the Location move or a tour has the camera (they set their own)
+   renderer.toneMappingExposure = expo; sky.position.copy(camera.position); renderer.render(scene, camera); if (ao) ao.render(); frames++; }
 
   // ---------- the photo into the 3D ----------
   // m: how much of the 3D shows over the photo. It follows the scroll (damped), so scrolling back brings the photo
@@ -720,6 +724,61 @@ export async function start(o) {
   // the leaves' and palms' sway at rest (the wind starts when hero-life.js does, after the intro)
   const lifeMod = lifeP && await lifeP;
   if (lifeMod && lifeMod.patchSway) { try { wind = lifeMod.patchSway(THREE, scene); } catch (e) { wind = null; } }
+
+  // ---------- realism from the air (owner, Dec 2026: "the 3d look more realistic") ----------
+  // From 200-400 m up the lawns read as one flat green felt and every roof as the same bright orange, where an aerial
+  // photo shows patches of lighter, darker and drier grass and tiles weathered a little differently house to house.
+  // One small addition to every lit material, chosen by its own colour and facing, so the merged vertex-coloured parts
+  // get it too: greens a touch less saturated with large soft patches (and straw-dry ones on flat ground); terracotta
+  // that faces up (roofs, not the feature wall) toned down and varied across the estate. Nothing else changes.
+  const REAL_V = `
+    vec4 hxP = vec4( transformed, 1.0 );
+    #ifdef USE_INSTANCING
+      hxP = instanceMatrix * hxP;
+    #endif
+    vHxW = ( modelMatrix * hxP ).xyz;
+    vHxN = ( vec4( transformedNormal, 0.0 ) * viewMatrix ).xyz;`;
+  const REAL_F = `
+  {
+    vec3 hc = diffuseColor.rgb;
+    float hmx = max( hc.r, max( hc.g, hc.b ) ) + 1e-4;
+    float hny = normalize( vHxN ).y;
+    float hGreen = clamp( ( hc.g - max( hc.r, hc.b ) ) / hmx * 4.0, 0.0, 1.0 );
+    float hTerra = clamp( ( ( hc.r - hc.g ) / hmx - 0.35 ) * 4.0, 0.0, 1.0 ) * step( hc.b * 1.6, hc.r ) * smoothstep( 0.45, 0.7, abs( hny ) );
+    if ( hGreen + hTerra > 0.0 ) {
+      vec2 hw = vHxW.xz;
+      float n1 = hxNoise( hw * 0.055 ), n2 = hxNoise( hw * 0.016 + 3.1 ), n3 = hxNoise( hw * 0.23 + 7.7 );
+      float hl = dot( hc, vec3( 0.2126, 0.7152, 0.0722 ) );
+      vec3 g = mix( vec3( hl ), hc, 0.78 ) * mix( 0.8, 1.2, 0.5 * n1 + 0.3 * n2 + 0.2 * n3 );
+      float dry = smoothstep( 0.5, 0.85, n2 * 0.7 + n3 * 0.3 ) * 0.45 * smoothstep( 0.6, 0.85, hny );
+      g = mix( g, vec3( 1.0, 0.86, 0.5 ) * hl * 1.25, dry );
+      vec3 t = mix( vec3( hl ), hc, 0.72 ) * vec3( 0.97, 1.0, 1.04 ) * mix( 0.8, 1.04, hxNoise( hw * 0.11 + 1.7 ) ) * mix( 0.94, 1.03, n3 );
+      diffuseColor.rgb = mix( mix( hc, g, hGreen ), t, hTerra );
+    }
+  }`;
+  const REAL_C = `
+float hxHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+float hxNoise( vec2 p ) {
+  vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
+  return mix( mix( hxHash( i ), hxHash( i + vec2( 1.0, 0.0 ) ), f.x ), mix( hxHash( i + vec2( 0.0, 1.0 ) ), hxHash( i + 1.0 ), f.x ), f.y );
+}`;
+  const realDone = new Set();
+  const realism = root => root.traverse(o => {
+    const ms = o.isMesh ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+    for (const m of ms) {
+      if (!m || !m.isMeshStandardMaterial || realDone.has(m) || m.userData.hxReal) continue;
+      realDone.add(m); m.userData.hxReal = true;
+      const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
+      m.onBeforeCompile = (sh, r) => {
+        if (prev) prev.call(m, sh, r);
+        sh.vertexShader = 'varying vec3 vHxW;\nvarying vec3 vHxN;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + REAL_V);
+        sh.fragmentShader = 'varying vec3 vHxW;\nvarying vec3 vHxN;\n' + sh.fragmentShader.replace('#include <common>', '#include <common>' + REAL_C).replace('#include <color_fragment>', '#include <color_fragment>' + REAL_F);
+      };
+      m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + '|hx-real';
+      m.needsUpdate = true;
+    }
+  });
+  if (o.flag !== 'flat') { realism(scene); }   // ?hero=flat: without it, to compare
 
   // ---------- first frame (drawn hidden: the photo stays until the visitor scrolls) ----------
   resize();
@@ -879,7 +938,7 @@ export async function start(o) {
     settleMix() { pRaw = progressNow(); mixTick(0); m = mWant; mCss = ''; mixTick(0); },   // all 3D now (the photo dissolve may not have run)
     app: APP, homeOff: () => offNow(false),
     restore(pose) {   // the hero's own camera and fog again, at the current scroll position (held or not, as it is)
-      camera.up.set(0, 1, 0); camera.near = 2; camera.far = 6000; scene.fog.near = 380; scene.fog.far = 1500;
+      camera.up.set(0, 1, 0); camera.near = 2; camera.far = 6000; scene.fog.near = 150; scene.fog.far = 1300;
       if (rigOn && pose) rig.fromPose(pose.pos, pose.tgt, pose.fov, pose.off);   // app mode: the camera stays where the move left it
       pRaw = progressNow(); s = pRaw; if (reduced) { still = stillFor(s); s = STILLS[still]; }
       place(s); render(); dirty = true;

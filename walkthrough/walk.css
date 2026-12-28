@@ -54,7 +54,7 @@ body::before{ content: ''; position: fixed; inset: 0; z-index: 1; pointer-events
   transition: opacity .45s ease; }
 .intro .eyebrow{ margin: 0; }
 .intro h1{ font-family: var(--serif); font-weight: 400; color: var(--ink-deep);
-  font-size: clamp(42px, 5vw, 72px); line-height: .97; letter-spacing: -0.01em; }
+  font-size: clamp(42px, 5vw, 72px); line-height: .97; letter-spacing: 0; }
 .intro h1 em{ color: var(--terra); }
 .intro p{ margin: 0; max-width: 34ch; color: var(--text-mute); font-size: 16px; line-height: 1.6; }
 
@@ -180,7 +180,7 @@ body::before{ content: ''; position: fixed; inset: 0; z-index: 1; pointer-events
 /* the room's name as a title over the photograph (owner, Nov 2026: "make it more nicer, u decide"): a large light serif
    that settles into place each time a room opens (a soft blur-in and the letters drawing together), a wide, faint
    paper glow instead of a sticker edge, so it reads over pale floors and dark rooms alike */
-.caption .num{ display: block; margin: 0; font-family: var(--serif); font-weight: 300; font-size: clamp(34px, 3.4vw, 52px); line-height: 1; letter-spacing: -0.012em;
+.caption .num{ display: block; margin: 0; font-family: var(--serif); font-weight: 300; font-size: clamp(34px, 3.4vw, 52px); line-height: 1; letter-spacing: 0;
   text-transform: none; color: var(--ink-deep);
   text-shadow: 0 1px 1px rgba(242,233,223,0.55), 0 0 22px rgba(242,233,223,0.75), 0 0 46px rgba(242,233,223,0.5);
   opacity: 0; filter: blur(6px); transform: translateY(10px) scale(1.015); transform-origin: 0 100%;

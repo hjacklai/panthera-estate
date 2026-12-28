@@ -94,7 +94,7 @@
 .hx-card-t{ margin: 0; font-size: 14px; line-height: 1.45; }
 .hx-card-p{ margin: 6px 0 0; font-family: var(--serif, Georgia, serif); font-size: 20px; line-height: 1.2; color: var(--terra-2, #8A4638); }
 .hx-card-open .hx-lines{ opacity: 0; }
-.hx-card-n{ margin: 8px 0 0; font-size: 12px; font-style: italic; opacity: 0.72; }
+.hx-card-n{ margin: 8px 0 0; font-size: 12px; opacity: 0.72; }
 .hx-card-p[hidden], .hx-card-n[hidden], .hx-card-walk[hidden]{ display: none; }
 .hx-card-walk{
   display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 10px 16px; border-radius: 999px;

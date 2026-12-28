@@ -22,7 +22,7 @@
   --rule-soft: rgba(28,23,20,0.10);
   --rule-cream: rgba(242,233,223,0.20);
 
-  --serif: "Cormorant Garamond", "Times New Roman", Georgia, serif;
+  --serif: "PB Head", "Inter Tight", -apple-system, system-ui, "Helvetica Neue", sans-serif;   /* clean and upright everywhere (owner, Dec 2026: "clean clear easy to read font"); was Cormorant Garamond */
   --sans:  "Inter Tight", -apple-system, system-ui, "Helvetica Neue", sans-serif;
   --mono:  var(--sans);   /* was JetBrains Mono; Inter Tight site-wide (owner, Nov 2026) */
   --display: "Montserrat", var(--sans);
@@ -166,21 +166,21 @@ input, textarea, select { font: inherit; color: inherit; }
   font-weight: 400;
   font-size: clamp(34px, 5.8vw, 86px);
   line-height: 1.0;
-  letter-spacing: -0.018em;
+  letter-spacing: 0;
 }
 .title{
   font-family: var(--serif);
   font-weight: 400;
   font-size: clamp(26px, 4vw, 56px);
   line-height: 1.02;
-  letter-spacing: -0.015em;
+  letter-spacing: 0;
 }
 .subtitle{
   font-family: var(--serif);
   font-weight: 400;
   font-size: clamp(22px, 2.2vw, 32px);
   line-height: 1.18;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
 }
 .lede{
   font-size: clamp(15px, 1.1vw, 18px);
@@ -623,7 +623,7 @@ body{ padding-bottom: 90px; }
 .hero-specs li:last-child{ border-right: 0; margin-right: 0; }
 .hero-specs .v{
   font-family: var(--serif); font-size: clamp(24px, 3vw, 32px);
-  line-height: 1; letter-spacing: -0.01em; color: var(--text);
+  line-height: 1; letter-spacing: 0; color: var(--text);
 }
 .hero-specs .k{
   font-family: var(--sans); font-size: 11.5px; letter-spacing: 0.01em;  color: var(--text-mute); font-variant-numeric: tabular-nums;
@@ -633,7 +633,7 @@ body{ padding-bottom: 90px; }
 }
 
 .hero h1{ margin: 18px 0 24px; }
-.hero .terra-mark{ color: var(--terra-2); font-family: var(--serif); font-style: italic; font-weight: 400; }
+.hero .terra-mark{ color: var(--terra-2); font-family: var(--serif); font-style: normal; font-weight: 400; }
 
 .hero-cta{ display: flex; gap: 12px; margin-top: 36px; flex-wrap: wrap; }
 
@@ -734,8 +734,8 @@ body{ padding-bottom: 90px; }
   align-items: start;
 }
 .idea-grid .quote{
-  font-family: var(--serif); font-style: italic; font-weight: 300;
-  font-size: clamp(24px, 3.4vw, 48px); line-height: 1.18; letter-spacing: -0.01em;
+  font-family: var(--serif); font-style: normal; font-weight: 300;
+  font-size: clamp(24px, 3.4vw, 48px); line-height: 1.18; letter-spacing: 0;
   color: var(--ink);
   max-width: 24ch;     /* keep the pull-quote short and dense, don't sprawl */
 }
@@ -756,7 +756,7 @@ body{ padding-bottom: 90px; }
   color: var(--terra-2); margin-bottom: 8px; font-variant-numeric: tabular-nums;
 }
 .idea-points .p .t{
-  font-family: var(--serif); font-size: 24px; line-height: 1.2; margin-bottom: 6px; letter-spacing: -0.01em;
+  font-family: var(--serif); font-size: 24px; line-height: 1.2; margin-bottom: 6px; letter-spacing: 0;
 }
 
 /* ── Section: At a glance (stat strip) ───────── */
@@ -787,7 +787,7 @@ body{ padding-bottom: 90px; }
   color: rgba(242,233,223,0.70); margin-bottom: 10px; font-variant-numeric: tabular-nums;
 }
 .stats .v{
-  font-family: var(--serif); font-size: clamp(28px, 3vw, 46px); line-height: 0.98; letter-spacing: -0.015em; white-space: nowrap;
+  font-family: var(--serif); font-size: clamp(28px, 3vw, 46px); line-height: 0.98; letter-spacing: 0; white-space: nowrap;
 }
 .stats .u{ font-size: 14px; color: rgba(242,233,223,0.65); margin-top: 6px; font-family: var(--sans); }
 
@@ -840,7 +840,7 @@ body{ padding-bottom: 90px; }
 .product-body{ min-width: 0; }
 .product-body h3{
   font-family: var(--serif); font-weight: 400; margin: 0;
-  font-size: clamp(40px, 5vw, 60px); line-height: 0.98; letter-spacing: -0.02em;
+  font-size: clamp(40px, 5vw, 60px); line-height: 0.98; letter-spacing: 0;
 }
 .product-pitch{
   margin: 16px 0 26px; max-width: 46ch;
@@ -882,7 +882,7 @@ body{ padding-bottom: 90px; }
 .specs > div:nth-child(odd){ padding-right: 12px; border-right: 1px solid var(--rule-soft); }
 .specs > div:nth-child(even){ padding-left: 12px; }
 .specs .k{ font-family: var(--sans); font-size: 11.5px; letter-spacing: 0.01em;  color: var(--text-mute); font-variant-numeric: tabular-nums; }
-.specs .v{ font-family: var(--serif); font-size: 22px; line-height: 1.05; margin-top: 4px; letter-spacing: -0.01em; }
+.specs .v{ font-family: var(--serif); font-size: 22px; line-height: 1.05; margin-top: 4px; letter-spacing: 0; }
 .specs .v small{ font-size: 12px; color: var(--text-mute); font-family: var(--sans); margin-left: 4px; }
 
 /* 6-cell spec grid for homes, 3 cols × 2 rows */
@@ -991,9 +991,9 @@ body{ padding-bottom: 90px; }
   flex-shrink: 0; font-variant-numeric: tabular-nums;
 }
 .plan-card .lbl{
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--serif);
   font-size: 18px;
-  font-style: italic;
+  font-style: normal;
   color: var(--ink);
   letter-spacing: 0.005em;
   line-height: 1.25;
@@ -1079,7 +1079,7 @@ body{ padding-bottom: 90px; }
 
 .prc-card h3{
   font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 4.2vw, 60px); line-height: 0.95;
-  letter-spacing: -0.02em; margin: 0;
+  letter-spacing: 0; margin: 0;
 }
 
 .prc-range{
@@ -1099,7 +1099,7 @@ body{ padding-bottom: 90px; }
 .prc-card.dark .prc-range .lbl{ color: rgba(242,233,223,0.55); }
 .prc-range .val{
   font-family: var(--serif); font-size: clamp(24px, 3vw, 40px); line-height: 1;
-  letter-spacing: -0.015em;
+  letter-spacing: 0;
 }
 .prc-range .val small{ font-family: var(--sans); font-size: 13px; color: var(--text-mute); letter-spacing: 0; margin-left: 4px; }
 .prc-card.dark .prc-range .val small{ color: rgba(242,233,223,0.55); }
@@ -1195,7 +1195,7 @@ body{ padding-bottom: 90px; }
   color: rgba(242,233,223,0.9); font-variant-numeric: tabular-nums;
 }
 .reg-contact .card .n{
-  font-family: var(--serif); font-size: 32px; line-height: 1.1; letter-spacing: -0.01em; color: var(--cream);
+  font-family: var(--serif); font-size: 32px; line-height: 1.1; letter-spacing: 0; color: var(--cream);
 }
 .reg-contact .card a.action{
   margin-top: 12px;
@@ -1267,7 +1267,7 @@ footer .baseline{
   color: var(--text-mute); font-variant-numeric: tabular-nums;
 }
 .calc-field .val{
-  font-family: var(--serif); font-size: 28px; line-height: 1; letter-spacing: -0.01em; color: var(--ink);
+  font-family: var(--serif); font-size: 28px; line-height: 1; letter-spacing: 0; color: var(--ink);
 }
 .calc-field .val small{ font-family: var(--sans); font-size: 13px; color: var(--text-mute); margin-left: 6px; letter-spacing: 0; }
 .calc-field input[type="range"]{
@@ -1323,7 +1323,7 @@ footer .baseline{
   font-family: var(--sans); font-size: 12px; letter-spacing: 0.01em; color: rgba(242,233,223,0.45); font-variant-numeric: tabular-nums;
 }
 .calc-result .big{
-  font-family: var(--serif); font-size: clamp(40px, 7vw, 96px); line-height: 0.96; letter-spacing: -0.025em;
+  font-family: var(--serif); font-size: clamp(40px, 7vw, 96px); line-height: 0.96; letter-spacing: 0;
   color: var(--cream);
 }
 .calc-result .big small{ font-family: var(--sans); font-size: 16px; color: rgba(242,233,223,0.55); letter-spacing: 0.16em; text-transform: uppercase; display: block; margin-top: 8px; }
@@ -1341,7 +1341,7 @@ footer .baseline{
   font-family: var(--sans); font-size: 11.5px; letter-spacing: 0.01em; 
   color: rgba(242,233,223,0.55); margin-bottom: 6px; font-variant-numeric: tabular-nums;
 }
-.calc-breakdown .v{ font-family: var(--serif); font-size: 22px; letter-spacing: -0.01em; line-height: 1.1; }
+.calc-breakdown .v{ font-family: var(--serif); font-size: 22px; letter-spacing: 0; line-height: 1.1; }
 .calc-bar{
   margin-top: 4px; display: grid; gap: 8px;
 }
@@ -1536,8 +1536,8 @@ footer .baseline{
 @media (max-width: 1000px){ .bertam-grid{ grid-template-columns: 1fr; } }
 
 .bertam-thesis{
-  font-family: var(--serif); font-style: italic; font-weight: 300;
-  font-size: clamp(22px, 3vw, 42px); line-height: 1.18; letter-spacing: -0.01em;
+  font-family: var(--serif); font-style: normal; font-weight: 300;
+  font-size: clamp(22px, 3vw, 42px); line-height: 1.18; letter-spacing: 0;
   color: var(--ink);
 }
 .bertam-thesis .accent{ color: var(--terra-2); }
@@ -1562,7 +1562,7 @@ footer .baseline{
   color: var(--text-mute); margin-bottom: 6px; font-variant-numeric: tabular-nums;
 }
 .bertam-stats .v{
-  font-family: var(--serif); font-size: clamp(26px, 3.2vw, 44px); line-height: 0.98; letter-spacing: -0.02em;
+  font-family: var(--serif); font-size: clamp(26px, 3.2vw, 44px); line-height: 0.98; letter-spacing: 0;
 }
 .bertam-stats .u{ font-size: 12.5px; color: var(--text-mute); margin-top: 6px; max-width: 30ch; line-height: 1.4; }
 
@@ -1594,7 +1594,7 @@ footer .baseline{
 }
 .cat .yr small{ display: block; font-size: 11px; letter-spacing: 0.01em; color: var(--text-mute); margin-top: 3px; }
 .cat h4{
-  font-family: var(--serif); font-weight: 400; font-size: 18px; line-height: 1.25; letter-spacing: -0.005em;
+  font-family: var(--serif); font-weight: 400; font-size: 18px; line-height: 1.25; letter-spacing: 0;
   margin: 0 0 6px;
 }
 .cat p{ margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); max-width: 50ch; }
@@ -1615,7 +1615,7 @@ footer .baseline{
 @media (max-width: 900px){ .faq-grid{ grid-template-columns: 1fr; } }
 
 .faq-aside .h{
-  font-family: var(--serif); font-size: clamp(28px, 3vw, 40px); line-height: 1.1; letter-spacing: -0.01em;
+  font-family: var(--serif); font-size: clamp(28px, 3vw, 40px); line-height: 1.1; letter-spacing: 0;
 }
 .faq-aside .b{ margin-top: 16px; color: var(--ink-soft); font-size: 16px; line-height: 1.55; max-width: 32ch; }
 .faq-aside .cta{
@@ -1638,7 +1638,7 @@ footer .baseline{
   cursor: pointer;
   padding: 22px 0;
   display: grid; grid-template-columns: 36px 1fr 24px; gap: 14px; align-items: baseline;
-  font-family: var(--serif); font-size: clamp(20px, 1.8vw, 24px); line-height: 1.25; letter-spacing: -0.005em;
+  font-family: var(--serif); font-size: clamp(20px, 1.8vw, 24px); line-height: 1.25; letter-spacing: 0;
   color: var(--ink);
 }
 .faq summary::-webkit-details-marker{ display: none; }
@@ -2607,9 +2607,9 @@ a:focus-visible,
   flex-shrink: 0;
 }
 .sketch-card figcaption .lbl{
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--serif);
   font-size: 17px;
-  font-style: italic;
+  font-style: normal;
   color: var(--ink);
   letter-spacing: 0.01em;
   line-height: 1.25;

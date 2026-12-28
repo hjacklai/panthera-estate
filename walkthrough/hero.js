@@ -205,7 +205,7 @@ export async function start(o) {
   } catch (e) { fail(e); return; }
   if (!renderer.capabilities.isWebGL2) { renderer.dispose(); fail(new Error('no WebGL2')); return; }
   const DPR_MAX = Math.min(window.devicePixelRatio || 1, lite ? 1.75 : 2);   // dynamic resolution (owner, Dec 2026): as sharp as each device holds, measured at load, stepped down while frames run slow, back up at rest   // phones sharper (was 1.25); the slow-frame step below brings it back down when a phone can't keep up
-  let dpr = DPR_MAX, dprLock = false, dprDrops = 0;   // dprLock: stepped down three times, so it stays down (no see-saw)
+  let dpr = DPR_MAX, dprLock = false, dprDrops = 0, dprMin = 1;   // dprMin: 0.75 on a very slow GPU (see the opening measure)   // dprLock: stepped down three times, so it stays down (no see-saw)
   const BUDGET = 22;   // ms for one opening frame, drawn and waited for (see the measure before the first frame)
   renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -691,7 +691,7 @@ export async function start(o) {
     const mv = moving && shift > 0.03; if (mv !== movingCls) { movingCls = mv; if (mv) { clearTimeout(movingClsT); ui.classList.add('hx-moving'); } else movingClsT = setTimeout(() => ui.classList.remove('hx-moving'), 250); }
     if (moving) {   // adaptive resolution, as walk.js adapt()
       if (dt > 0.026 && dt < 0.09) slow++; else if (dt < 0.02) okF++;
-      if (slow > 20 && slow > okF * 0.5) { if (dpr > 1.01) { dpr = Math.max(1, dpr - 0.25); if (++dprDrops >= 3) dprLock = true; renderer.setPixelRatio(dpr); resize(); if (!dprLock) quiet(2500).then(() => stepUp()); } slow = okF = 0; }
+      if (slow > 20 && slow > okF * 0.5) { if (dpr > dprMin + 0.01) { dpr = Math.max(dprMin, dpr - 0.25); if (++dprDrops >= 3) dprLock = true; renderer.setPixelRatio(dpr); resize(); if (!dprLock) quiet(2500).then(() => stepUp()); } slow = okF = 0; }
       if (okF > 400) slow = okF = 0;
       need();
     } else {
@@ -859,10 +859,24 @@ float hxNoise( vec2 p ) {
       dpr = Math.max(1, Math.floor(dpr * Math.sqrt(BUDGET / benchMs) * 4) / 4);
       renderer.setPixelRatio(dpr); resize(); benchMs = Math.min(benchMs, timed());
     }
+    // a very slow GPU (an old phone or laptop: twice the budget even at 1x) draws at 0.75x, the soft edges MSAA keeps
+    if (benchMs > BUDGET * 2) { dprMin = 0.75; dpr = 0.75; renderer.setPixelRatio(dpr); resize(); benchMs = Math.min(benchMs, timed()); }
     render();
   } catch (e) { /* drawn as it is */ }
   // phones and slower GPUs: the contact shadows wait for the end of the intro (below)
   const weak = lite || benchMs > BUDGET * 0.8;
+  // Low-powered devices (owner, Dec 2026: "sometimes low powered device load slow i scare"): still slow at 0.75x, the
+  // extras stay off (contact shadows, photo textures, the cars, egrets and breeze), so the estate itself stays smooth
+  // and nothing more downloads; hopeless (about 5 frames a second or worse), the photo stays, as with no WebGL at all.
+  // Test flags (?hero=...) keep the 3D whatever the measure, so automated runs on software GPUs still see it;
+  // ?hero=slow tries the fallback (on a software GPU it always applies).
+  const vweak = benchMs > BUDGET * 2;
+  if (benchMs > 180 && (!o.flag || o.flag === 'slow')) {
+    held = true; live = false;
+    try { renderer.dispose(); } catch (e) { /* gone anyway */ }
+    fail(new Error('GPU too slow for the 3D (' + Math.round(benchMs) + ' ms a frame)'));
+    return;
+  }
   live = true;
   if (APP) startApp();
   if (pendingWalk) { const [h, f] = pendingWalk; pendingWalk = null; setTimeout(() => walkInto(h, f), 0); }
@@ -873,7 +887,7 @@ float hxNoise( vec2 p ) {
 
   // a little life (hero-life.js: cars, egrets, the breeze) once the intro has ended; its shaders are compiled before it
   // shows (the egrets' too, though they first fly a few seconds later), so no frame waits on one
-  if (lifeMod) introDone.then(() => {
+  if (lifeMod && !vweak) introDone.then(() => {
     try {
       const L = lifeMod.addLife({ THREE, scene, lite, wind });
       L.birds.visible = true;
@@ -887,7 +901,7 @@ float hxNoise( vec2 p ) {
   // on phones, the photo maps
   introDone.then(() => quiet(800)).then(() => idle(() => {
     if (lite && !o.careful && todName === 'golden') todCtl.set('golden', true);   // data saver: no extra sky download
-    if (est.hdUses.length) { for (const u of est.hdUses) hd.use(u.mat, u.set, u.o); hd.start(); }
+    if (est.hdUses.length && !vweak) { for (const u of est.hdUses) hd.use(u.mat, u.set, u.o); hd.start(); }
   }, { timeout: 2000 }));
   // sharpness back up once the camera rests, if the opening measure took it down and the GPU has room for the next step
   const stepUp = () => {
@@ -899,7 +913,7 @@ float hxNoise( vec2 p ) {
   if (!reduced) introDone.then(() => quiet(1500)).then(stepUp);
   // contact shadows (hero-ao.js, screen-space AO): loaded when idle after the first frame, phones too (not on data
   // saver); it measures its own cost and steps down, or off, by itself. ?hero=noao leaves it out
-  if (!o.careful && o.flag !== 'noao') idle(() => import(base + 'hero-ao.js?v=3')
+  if (!o.careful && !vweak && o.flag !== 'noao') idle(() => import(base + 'hero-ao.js?v=3')
     .then(mod => mod.createAO({ THREE, renderer, scene, camera, lite, reduced }))
     .then(a => {
       // phones and slower GPUs: built and compiled now, but drawn from the end of the intro (owner, Nov 2026: "if i load
@@ -1149,7 +1163,7 @@ float hxNoise( vec2 p ) {
     get s() { return s; },
     get ao() { return ao; },   // contact shadows: __hero.ao.report(), .set({...}), .bench()
     get rest() { return { life: !!life, on: lifeWas, idleMs: Math.round(performance.now() - inputAt), birds: !!(life && life.birds.visible) }; },   // the estate's life and its rest
-    get sharp() { return { dpr, max: DPR_MAX, benchMs: +benchMs.toFixed(1), budget: BUDGET, weak, locked: dprLock, stillMs: Math.round(performance.now() - movingAt) }; },   // the opening measure and since when the camera has been still
+    get sharp() { return { dpr, min: dprMin, vweak, max: DPR_MAX, benchMs: +benchMs.toFixed(1), budget: BUDGET, weak, locked: dprLock, stillMs: Math.round(performance.now() - movingAt) }; },   // the opening measure and since when the camera has been still
     get mix() { return { m, want: mWant, kb, aim: aimOff.toArray().map(v => +v.toFixed(2)), home: aimHome, hold: holdP, join: joinP }; },
     settle() { s = progressNow(); dirty = true; need(); },
     pick: pickTod,

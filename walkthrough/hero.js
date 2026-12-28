@@ -98,7 +98,9 @@ export async function start(o) {
   const SEL = s => hero.querySelector(s);
   const bg = SEL('.hero-bg');
   // loop state (frames run only once everything below is built)
-  let snapT = 0, s = 0, raf = 0, last = 0, dirty = true, visible = true, scrolledAt = 0, still = -1, slow = 0, okF = 0, frames = 0, live = false, held = false, movingCls = false, movingClsT = 0;
+  let snapT = 0, s = 0, raf = 0, last = 0, dirty = true, visible = true, scrolledAt = 0, still = -1, slow = 0, okF = 0, frames = 0, live = false, held = false, movingCls = false, movingClsT = 0,
+    inputAt = performance.now(), lifeWas = false;
+  const REST_MS = 40000;   // ms without a touch, scroll or key before the estate's life rests
   // movingAt: the last frame the camera, the dissolve or the intro moved (quiet() waits for it to be a while ago).
   // introMs, lineMs: the intro's and its lines' own clocks, advanced per frame (see frame()); frameMs: the usual frame
   let movingAt = 0, introMs = 0, lineMs = 0, frameMs = 1000 / 60;
@@ -252,11 +254,13 @@ export async function start(o) {
   // the land beyond the estate's own ground, well below it (so the dry pond keeps its depth), lost in the fog
   const land = new THREE.Mesh(new THREE.CircleGeometry(2600, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xA9AE8C, roughness: 1 }));
   land.position.set(CENTRE.x, -2.6, CENTRE.z); land.receiveShadow = true; scene.add(land);
+  // the colour grade, shared by the sky and the lit materials (see realism below)
+  const SKY_GRADE = 'vec3 hxGrade(vec3 c){ float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(l), c, 1.05); c *= mix(vec3(0.975, 1.0, 1.03), vec3(1.025, 1.0, 0.97), smoothstep(0.15, 0.75, l)); c = clamp(c, 0.0, 1.0); return mix(c, c * c * (3.0 - 2.0 * c), 0.12); }\n';
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: { top: { value: new THREE.Color(0x9DBBD0) }, horizon: { value: new THREE.Color(0xF3E7D6) } },
     vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform vec3 top; uniform vec3 horizon; varying vec3 vP; void main(){ float t = pow(clamp(vP.y, 0.0, 1.0), 0.55); gl_FragColor = vec4(mix(horizon, top, t), 1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',
+    fragmentShader: SKY_GRADE + 'uniform vec3 top; uniform vec3 horizon; varying vec3 vP; void main(){ float t = pow(clamp(vP.y, 0.0, 1.0), 0.55); gl_FragColor = vec4(mix(horizon, top, t), 1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n' + (o.flag === 'flat' ? '' : 'gl_FragColor.rgb = hxGrade(gl_FragColor.rgb);') + '\n}',
   });
   const sky = new THREE.Mesh(new THREE.SphereGeometry(2800, 32, 16), skyMat); sky.renderOrder = -1; sky.frustumCulled = false; scene.add(sky);
   const hemi = new THREE.HemisphereLight(0xfff4e4, 0xcbb8a2, 0.55); scene.add(hemi);
@@ -666,7 +670,12 @@ export async function start(o) {
     if (mixTick(dt)) moving = true;
     if (aimOff.distanceToSquared(aimGoal) > 1e-4) { aimOff.lerp(aimGoal, 1 - Math.exp(-dt / 0.45)); moving = true; }
     else if (!aimOff.equals(aimGoal)) { aimOff.copy(aimGoal); dirty = true; }
-    const lifeStep = !!(life && !reduced && m >= 0.999 && life.tick(now));   // the driving cars, birds and breeze (their own pace)
+    // rest: a visitor who has not touched the page for a while is reading or has walked away, so the cars, birds and
+    // breeze pause (no egret left hanging mid-air) and the GPU stops drawing; any touch, scroll or key brings them back
+    const lifeOn = !!(life && !reduced && m >= 0.999) && (now - inputAt < REST_MS || life.birds.visible);
+    if (lifeOn && !lifeWas) life.pause();   // back from a rest: no jump
+    lifeWas = lifeOn;
+    const lifeStep = lifeOn && life.tick(now);   // the driving cars, birds and breeze (their own pace)
     if (moving || dirty || lifeStep) {
       place(s); wearKB();
       if (m > 0 || mWant > 0) { render(); dirty = false; }   // nothing to draw while only the photo shows
@@ -687,10 +696,12 @@ export async function start(o) {
       need();
     } else {
       last = 0;
-      if (life && !reduced && !lifeTimer) lifeTimer = setTimeout(() => { lifeTimer = 0; need(); }, life.nextIn(performance.now()));   // the next life step
+      if (lifeOn && !lifeTimer) lifeTimer = setTimeout(() => { lifeTimer = 0; need(); }, life.nextIn(performance.now()));   // the next life step
     }
   }
   addEventListener('scroll', () => { scrolledAt = performance.now(); need(); }, { passive: true });
+  const woke = () => { const was = performance.now() - inputAt >= REST_MS; inputAt = performance.now(); if (was) need(); };
+  for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'scroll', 'touchstart']) addEventListener(ev, woke, { passive: true, capture: true });
   new ResizeObserver(resize).observe(stage);
   new IntersectionObserver(es => { for (const e of es) { visible = e.intersectionRatio > 0.05; if (visible) { dirty = true; need(); } } }, { threshold: [0, 0.05, 0.1] }).observe(stage);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { dirty = true; need(); } });
@@ -770,7 +781,36 @@ export async function start(o) {
       diffuseColor.rgb = mix( mix( hc, g, hGreen ), t, hTerra );
     }
   }`;
-  const REAL_C = `
+  // Cloud shade, haze and grade (owner, Dec 2026: "the things u think necessary"): the cheap halves of volumetric
+  // clouds, atmospheric scattering and colour grading, in the same patch, so no extra pass and no extra frames.
+  // - Clouds: large soft patches of shade (the direct sun dimmed, the sky light kept) on the land around the estate,
+  //   as an aerial photo has; the lot itself stays in sun. Fixed in place, so a still view needs no redraw.
+  // - Haze: the same fog distance, but warmer looking towards the sun and cooler away from it, and a light aerial
+  //   perspective that begins before the fog, so the land falls away in depth.
+  // - Grade: a touch more colour, cool shade, warm light, a gentle S-curve (the sky dome gets the same).
+  const REAL_L = `
+  {
+    float hxM = smoothstep( 85.0, 175.0, distance( vHxW.xz, vec2( -44.5, 48.5 ) ) );
+    if ( hxM > 0.0 ) {
+      vec2 cp = vHxW.xz + vec2( 37.0, -61.0 );
+      float cn = hxNoise( cp * 0.0055 ) * 0.6 + hxNoise( cp * 0.014 + 5.3 ) * 0.3 + hxNoise( cp * 0.041 + 9.1 ) * 0.1;
+      float cs = 1.0 - 0.58 * smoothstep( 0.5, 0.66, cn ) * hxM;
+      reflectedLight.directDiffuse *= cs; reflectedLight.directSpecular *= cs;
+    }
+  }`;
+  const REAL_FOG = `
+  #ifdef USE_FOG
+  {
+    float fogFactor = smoothstep( fogNear, fogFar, vFogDepth );
+    vec3 hxVd = normalize( vHxW - cameraPosition );
+    float hxMu = max( dot( hxVd, vec3( 0.510, 0.343, 0.789 ) ), 0.0 );
+    vec3 hxFc = fogColor * mix( vec3( 0.92, 0.97, 1.05 ), vec3( 1.07, 0.99, 0.89 ), hxMu * hxMu * hxMu );
+    float hxAp = smoothstep( fogNear * 0.5, fogFar, vFogDepth ) * 0.35;
+    gl_FragColor.rgb = mix( gl_FragColor.rgb, hxFc, max( fogFactor, hxAp ) );
+  }
+  #endif
+  gl_FragColor.rgb = hxGrade( gl_FragColor.rgb );`;
+  const REAL_C = '\n' + SKY_GRADE + `
 float hxHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
 float hxNoise( vec2 p ) {
   vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
@@ -785,7 +825,8 @@ float hxNoise( vec2 p ) {
       const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
       const patch = m.userData.hxPatch = sh => {   // hd.js runs it after its own mapping when a photo set arrives
         sh.vertexShader = 'varying vec3 vHxW;\nvarying vec3 vHxN;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>' + REAL_V);
-        sh.fragmentShader = 'varying vec3 vHxW;\nvarying vec3 vHxN;\n' + sh.fragmentShader.replace('#include <common>', '#include <common>' + REAL_C).replace('#include <color_fragment>', '#include <color_fragment>' + REAL_F);
+        sh.fragmentShader = 'varying vec3 vHxW;\nvarying vec3 vHxN;\n' + sh.fragmentShader.replace('#include <common>', '#include <common>' + REAL_C).replace('#include <color_fragment>', '#include <color_fragment>' + REAL_F)
+          .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>' + REAL_L).replace('#include <fog_fragment>', REAL_FOG);
       };
       m.onBeforeCompile = (sh, r) => { if (prev) prev.call(m, sh, r); patch(sh); };
       m.customProgramCacheKey = () => (prevKey ? prevKey.call(m) : '') + '|hx-real';
@@ -1107,6 +1148,7 @@ float hxNoise( vec2 p ) {
     renderer, scene, camera, est, tod: todCtl, KEYS, hd, pack,
     get s() { return s; },
     get ao() { return ao; },   // contact shadows: __hero.ao.report(), .set({...}), .bench()
+    get rest() { return { life: !!life, on: lifeWas, idleMs: Math.round(performance.now() - inputAt), birds: !!(life && life.birds.visible) }; },   // the estate's life and its rest
     get sharp() { return { dpr, max: DPR_MAX, benchMs: +benchMs.toFixed(1), budget: BUDGET, weak, locked: dprLock, stillMs: Math.round(performance.now() - movingAt) }; },   // the opening measure and since when the camera has been still
     get mix() { return { m, want: mWant, kb, aim: aimOff.toArray().map(v => +v.toFixed(2)), home: aimHome, hold: holdP, join: joinP }; },
     settle() { s = progressNow(); dirty = true; need(); },

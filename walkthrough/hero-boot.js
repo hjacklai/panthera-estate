@@ -7,7 +7,7 @@
 // the visitor scrolls.
 //
 // Test flags: ?hero=off (act as data saver), ?hero=nogl (act as no WebGL), ?hero=lite (phone tier),
-// ?hero=still (act as reduced motion), ?hero=full (no aerial pruning, to compare), ?hero=lodlive (work the pruning out
+// ?hero=still (act as reduced motion), ?hero=slow (the photo fallback for a GPU too slow for the 3D), ?hero=full (no aerial pruning, to compare), ?hero=lodlive (work the pruning out
 // here instead of using bake/hero-lod.<ver>.json), ?hero=none (do nothing at all).
 (function () {
   'use strict';
@@ -23,7 +23,7 @@
   // keep in step with the import maps in walkthrough/index.html and tools/bake.html
   var THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
   var ADDONS = 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/';
-  var V = '149';   // bump with any hero file change
+  var V = '150';   // bump with any hero file change
   var BAKE_Q = '?v=9';   // the bake files' stamp: keep in step with versions.js BAKE_REV (bump with every rebake)
 
   // English strings (hx.*), merged into the site's I18N where missing. BM and ZH live in app.js (I18N.bm, I18N.zh);

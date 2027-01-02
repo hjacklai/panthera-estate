@@ -135,7 +135,7 @@ const PACK_P = LIB ? Promise.resolve(opts.pack || null)   // embedded: the hero'
       BAKE ? null : opt(J(`./tour_${HOME}.json?v=11${/[?&]tourdev/.test(QS) ? '&t=' + Date.now() : ''}`), null),   // the room-by-room tour
       opt(J('./parapets.json?v=1'), null),                                         // balcony half-wall grooves
       SEMID ? opt(J('./semid_lights.json?v=5'), []) : [],                          // E-01 lights, fans, wall lights, air-con
-      import('./furniture.js?v=14').catch(() => null),                              // realistic furniture and sanitary ware
+      import('./furniture.js?v=15').catch(() => null),                              // realistic furniture and sanitary ware
       SEMID ? opt(J('./semid_furniture.json?v=15'), []) : [],                       // Semi-D furniture, 8 Apr 2026 layout (audited)
     ]);
   } catch (e) { fail('Could not load the drawings.'); throw e; }
@@ -705,15 +705,6 @@ function railGuard(r, y0, y1, parent) {
   const h = new THREE.Mesh(new RoundedBoxGeometry(ax === 'x' ? a1 - a0 : 0.06, 0.045, ax === 'x' ? 0.06 : a1 - a0, 2, 0.012), mOakRail);
   h.position.set(ax === 'x' ? (a0 + a1) / 2 : c, y1 - 0.0225, ax === 'x' ? c : (a0 + a1) / 2); h.castShadow = true; parent.add(h);
 }
-const slatGroup = (r, y0, y1, parent) => {   // horizontal slats between two end posts, along the rect's long axis
-  const ax = Math.abs(r[2] - r[0]) > Math.abs(r[3] - r[1]) ? 'x' : 'z';
-  const a0 = ax === 'x' ? Math.min(r[0], r[2]) : Math.min(r[1], r[3]), a1 = ax === 'x' ? Math.max(r[0], r[2]) : Math.max(r[1], r[3]);
-  const c0 = ax === 'x' ? Math.min(r[1], r[3]) : Math.min(r[0], r[2]), c1 = ax === 'x' ? Math.max(r[1], r[3]) : Math.max(r[0], r[2]), mid = (c0 + c1) / 2;
-  block(rectAlong(ax, a0, a0 + 0.12, c0, c1), y0, y1 - y0, mWall, parent, null);
-  block(rectAlong(ax, a1 - 0.12, a1, c0, c1), y0, y1 - y0, mWall, parent, null);
-  block(rectAlong(ax, a0, a1, c0 - 0.01, c1 + 0.01), y1 - 0.08, 0.08, mWall, parent, null);            // top rail
-  for (let y = y0 + 0.12; y < y1 - 0.14; y += 0.13) block(rectAlong(ax, a0 + 0.12, a1 - 0.12, mid - 0.03, mid + 0.03), y, 0.07, mWall, parent, null);
-};
 for (const b of X.balcony) {
   // Guard rails along the stair well / void stay slatted; every balcony half wall is solid rendered brick with a
   // flush top band (no projecting coping), grooved on its outer faces (see parapets.json below).
@@ -2244,7 +2235,6 @@ if (LIB) await Y();   // embedded build: let the hero draw a frame
 const furn = [];
 const mInkFurn = new LineMaterial({ color: COL.ink, linewidth: MOBILE ? 0.9 : 1.0, transparent: true, opacity: 0.9 });
 lineMats.push(mInkFurn);
-const inLiving = z => z > FINISH.z0 - 0.3;
 // cx, cz centre on plan; w (x) by d (z) footprint; sits on `base`, `h` tall.
 // Options: rot (radians about y), parent (a rotated group), zf (front edge for the sweep), round (cylinder), noLine.
 let BUNG_PIECE = false;   // the hand-placed Semi-D furniture below is skipped for the bungalow; its own list is placed further down
@@ -3152,7 +3142,6 @@ function artTexture(seed, w, h) {
 }
 {
   const mFrameOak = new THREE.MeshStandardMaterial({ color: 0xDCC9AA, roughness: 0.5 }), mMat = new THREE.MeshStandardMaterial({ color: 0xF6F2EA, roughness: 0.9 });
-  let hung = 0;
   for (const a of ART) {
     await slice();
     const f = wallFace(a.x, a.z, a.fl, a.n); if (!f || f.d > 0.4) continue;
@@ -3170,9 +3159,8 @@ function artTexture(seed, w, h) {
     const mat = new THREE.Mesh(new THREE.PlaneGeometry(a.w - 2 * fw, a.h - 2 * fw), mMat); mat.position.z = -0.002; grp.add(mat);
     const mw = a.w - 2 * fw - 0.12, mh = a.h - 2 * fw - 0.12;
     const art = new THREE.Mesh(new THREE.PlaneGeometry(mw, mh), new THREE.MeshStandardMaterial({ map: artTexture(a.s, mw, mh), roughness: 0.8 })); art.position.z = 0.0005; grp.add(art);
-    (a.fl ? fixFF : fixGF).add(grp); hung++;
+    (a.fl ? fixFF : fixGF).add(grp);
   }
-  if (hung < ART.length) console.info(`wall art: ${ART.length - hung} spot(s) left out (window or door behind)`);
 }
 // Ceiling fans at the fan points: 52-inch, three oak blades, matte black motor.
 const fans = [];
@@ -3318,7 +3306,6 @@ function worldPlane(r, y, tex, rough = 1, order = 0) {
       const sg = new THREE.ShapeGeometry(new THREE.Shape([[pr[0] + 0.5, pr[3]], [pr[2], pr[3]], h[1], h[0]].map(([x, z]) => new THREE.Vector2(x, -z))));
       const m = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ map: dv, roughness: 0.9, transparent: true, opacity: 0, depthWrite: false }));
       m.rotation.x = -Math.PI / 2; m.position.y = GROUND + 0.006; m.receiveShadow = true; m.renderOrder = 1; scene.add(m); world.push(m);
-      window.__gateModel = h;
     } else {
       const dv = pavingTexture(4, '178,170,160'); dv.repeat.set((pr[2] - pr[0]) / 2.4, (LOT.z1 - pr[3]) / 2.4);
       worldPlane([pr[0], pr[3], pr[2], LOT.z1], GROUND + 0.006, dv, 0.9, 1);
@@ -4539,7 +4526,6 @@ const dbg = { apply, scene, camera, renderer, doors: DOOR_LEAVES, setTimeOfDay, 
   clear(a, b, P = 0.75) {
     apply(P); scene.updateMatrixWorld(true);
     const A = V(...a), B = V(...b), d = B.clone().sub(A), L = d.length(), rc = new THREE.Raycaster(A, d.normalize(), 0, L); rc.camera = camera;
-    rc.camera = camera;
     const cands = []; scene.traverseVisible(o => { if (o.isMesh && !o.isLineSegments2 && o !== sky && !(estate && isIn(o, estate.root)) && !(walkedLOD && isIn(o, walkedLOD))) cands.push(o); });
     const hits = rc.intersectObjects(cands, false).filter(h => !(h.object.material && h.object.material.transparent && h.object.material.opacity < 0.05));
     return hits.length ? { clear: false, at: +hits[0].distance.toFixed(2), point: hits[0].point.toArray().map(v => +v.toFixed(2)), what: hits[0].object.name || hits[0].object.geometry.type } : { clear: true };

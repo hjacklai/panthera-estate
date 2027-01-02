@@ -59,7 +59,7 @@
      rules Google Fonts sent for the same request), so the first paint waits on no other site -->
 <link rel="stylesheet" href="../assets/fonts/fonts.css?v=3">
 <!-- The main site's own stylesheet: same tokens, logo ribbon and buttons. -->
-<link rel="stylesheet" href="../styles.css?v=113">
+<link rel="stylesheet" href="../styles.css?v=114">
 <link rel="stylesheet" href="walk.css?v=23">
 <script type="importmap">
 {
@@ -77,9 +77,9 @@
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/LineMaterial.js" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js" crossorigin>
-<link rel="modulepreload" href="walk.js?v=163">
+<link rel="modulepreload" href="walk.js?v=164">
 <link rel="modulepreload" href="estate.js?v=38">
-<link rel="modulepreload" href="furniture.js?v=14">
+<link rel="modulepreload" href="furniture.js?v=15">
 <link rel="modulepreload" href="car.js?v=4">
 <link rel="modulepreload" href="hd.js?v=12">
 <link rel="modulepreload" href="versions.js?v=8">
@@ -236,6 +236,6 @@
 <!-- links back to the home page go to the visitor's language (/ms/ or /zh/ when BM or 中 is the choice the home page
      saved), fixed as the link is used, so the links walk.js adds later follow too -->
 <script>(function(){function fix(e){var a=e.target.closest&&e.target.closest('a[href]'),p;if(!a)return;try{var l=localStorage.getItem('panthera.lang');p=l==='bm'?'/ms/':l==='zh'?'/zh/':''}catch(x){return}if(!p)return;var u=new URL(a.href);if(u.origin===location.origin&&(u.pathname==='/'||u.pathname==='/index.html')){u.pathname=p;a.href=u.href}}['click','auxclick','contextmenu'].forEach(function(t){document.addEventListener(t,fix,true)})})();</script>
-<script type="module" src="walk.js?v=163"></script>
+<script type="module" src="walk.js?v=164"></script>
 </body>
 </html>

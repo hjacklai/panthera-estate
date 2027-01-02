@@ -168,7 +168,6 @@ body.guide{ padding-bottom: 0 !important; }
 
 /* link cards: the hub list and the related guides */
 .g-cards{ list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.g-cards--3{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .g-cards a{
   display: block; height: 100%;
   background: rgba(229,215,196,0.38); border-radius: 14px;
@@ -217,12 +216,11 @@ body.guide{ padding-bottom: 0 !important; }
 
 @media (max-width: 900px){
   .g-sec{ grid-template-columns: 1fr; }
-  .g-cards--3{ grid-template-columns: 1fr 1fr; }
   .guide footer .row{ grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 600px){
   .g-specs{ grid-template-columns: 1fr 1fr; }
-  .g-cards, .g-cards--3{ grid-template-columns: 1fr; }
+  .g-cards{ grid-template-columns: 1fr; }
   .g-pair{ grid-template-columns: 1fr; }
   .g-table{ font-size: 15px; }
   .g-table td, .g-table th{ padding-left: 11px; padding-right: 11px; }
@@ -245,22 +243,6 @@ body.guide{ padding-bottom: 0 !important; }
 /* visually hidden, still read by screen readers and crawlers */
 .g-vh{ position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-/* numbered steps: soft cream fills, terracotta mono numbers, no lines */
-.g-steps{ list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 10px; counter-reset: gstep; }
-.g-steps li{
-  counter-increment: gstep; position: relative;
-  background: rgba(229,215,196,0.38); border-radius: 14px;
-  padding: 18px 22px 20px 64px; font-size: 16px; line-height: 1.6; color: var(--ink-soft);
-}
-.g-steps li::before{
-  content: counter(gstep, decimal-leading-zero);
-  position: absolute; left: 22px; top: 19px;
-  font-family: var(--sans); font-size: 12.5px; letter-spacing: 0.01em; color: var(--terra-2); font-variant-numeric: tabular-nums;
-}
-.g-steps strong{ display: block; margin-bottom: 4px; font-family: var(--serif); font-weight: 400; font-size: clamp(20px, 1.7vw, 23px); line-height: 1.2; color: var(--text); }
-.g-steps span{ display: block; }
-@media (max-width: 600px){ .g-steps li{ padding: 16px 18px 18px 54px; } .g-steps li::before{ left: 18px; top: 17px; } }
-
 /* Chinese pages (html lang zh-Hans): a CJK glyph is a full em wide, so measures set in ch hold half as many
    characters; give them em measures, a touch more leading and no negative or wide tracking */
 html:lang(zh) .g-ph{ display: inline-block; }   /* a heading phrase stays whole; lines break after ：？， only */
@@ -272,7 +254,7 @@ html:lang(zh) .g-sec p, html:lang(zh) .g-list{ max-width: 38em; }
 html:lang(zh) .g-sec p, html:lang(zh) .g-list li{ line-height: 1.8; }
 html:lang(zh) .g-cta h2{ line-height: 1.2; letter-spacing: 0; max-width: 16em; }
 html:lang(zh) .g-cta p{ max-width: 34em; }
-html:lang(zh) .g-cards .t, html:lang(zh) .g-steps strong, html:lang(zh) .g-specs dd, html:lang(zh) .g-price strong{ letter-spacing: 0; line-height: 1.3; }
+html:lang(zh) .g-cards .t, html:lang(zh) .g-specs dd, html:lang(zh) .g-price strong{ letter-spacing: 0; line-height: 1.3; }
 html:lang(zh) .g-crumbs ol, html:lang(zh) .g-meta, html:lang(zh) .g-head .eyebrow, html:lang(zh) .g-cta .eyebrow,
 html:lang(zh) .g-fig figcaption, html:lang(zh) .g-pair figcaption, html:lang(zh) .g-specs dt, html:lang(zh) .g-table th,
 html:lang(zh) .g-cards .k, html:lang(zh) .g-nav a, html:lang(zh) .g-price .lbl{ letter-spacing: 0.01em; }

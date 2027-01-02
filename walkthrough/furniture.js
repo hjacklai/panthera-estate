@@ -26,7 +26,7 @@ const PI = Math.PI;
 // Palette, keyed to walk.js. Japandi (owner, Nov 2026: "japandi style"): light oak and pale ash, oatmeal boucle and
 // linen, greige wardrobes, slim satin-black metal, cane, paper shades, muted sage and charcoal accents.
 // RUST / OLIVE / LEATHER / WALNUT / BRASS stay defined for explicit specs but are no longer defaults.
-export const PALETTE = {
+const PALETTE = {
   BOUCLE: 0xE6DDCF, OATMEAL: 0xE3D9C8, RUST: 0xA85C3B, OLIVE: 0x7B7D55, LEATHER: 0x9A5E3A, JUTE: 0xC9BBA2,
   TRAVERTINE: 0xDDD2C0, OAK: 0xD4BC98, WALNUT: 0x5E412F, CHARCOAL: 0x4A4744, BLACK: 0x1E1C1B, SAGE: 0x9FA592,
   QUARTZ: 0xECE7DE, CLAY: 0xC08C70, PORC: 0xF7F6F2, DUVET: 0xF2EDE4, BRASS: 0xB89463,
@@ -330,28 +330,11 @@ function caneTex() {   // woven cane (rattan) webbing: open octagon holes betwee
     }
   });
 }
-function fallbackWood() {
-  return canvasTex('wood', 512, (g, s) => {
-    g.fillStyle = '#f4f1ec'; g.fillRect(0, 0, s, s);
-    for (let i = 0; i < 140; i++) {
-      const y0 = rnd() * s, amp = 2 + rnd() * 7, f = 0.004 + rnd() * 0.01, a = 0.05 + rnd() * 0.13;
-      g.strokeStyle = `rgba(${70 + rnd() * 40},${45 + rnd() * 25},25,${a})`; g.lineWidth = 0.6 + rnd() * 2.2;
-      g.beginPath(); for (let x = 0; x <= s; x += 8) g.lineTo(x, y0 + Math.sin(x * f + i) * amp); g.stroke();
-    }
-  });
-}
 function fallbackWeave() {
   return canvasTex('weave', 256, (g, s) => {
     g.fillStyle = '#808080'; g.fillRect(0, 0, s, s);
     for (let k = 0; k < 5000; k++) { const v = Math.round(rnd() * 255); g.fillStyle = `rgba(${v},${v},${v},0.55)`; g.beginPath(); g.arc(rnd() * s, rnd() * s, 0.8 + rnd() * 1.8, 0, 7); g.fill(); }
   }, false);
-}
-function fallbackStone() {
-  return canvasTex('stone', 512, (g, s) => {
-    g.fillStyle = '#f3ede3'; g.fillRect(0, 0, s, s);
-    for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(${150 + rnd() * 40},${125 + rnd() * 30},95,${0.04 + rnd() * 0.06})`; g.fillRect(0, rnd() * s, s, 2 + rnd() * 10); }
-    for (let k = 0; k < 400; k++) { g.fillStyle = `rgba(120,100,80,${0.15 + rnd() * 0.2})`; g.beginPath(); g.ellipse(rnd() * s, rnd() * s, 1 + rnd() * 4, 0.6 + rnd() * 1.2, 0, 0, 7); g.fill(); }
-  });
 }
 const rep = t => { const c = t.clone(); c.needsUpdate = true; c.wrapS = c.wrapT = T.RepeatWrapping; c.repeat.set(1, 1); c.offset.set(0, 0); return c; };
 
@@ -1305,7 +1288,6 @@ const BUILDERS = {
   tv_console: buildTVConsole, tv: buildTV, tv_stand: buildTVStand, wardrobe: buildWardrobe, desk: buildDesk, rug: buildRug, panel: buildPanel,
   task_chair: (F, s, M) => buildTaskChair(F, s, M).into(new T.Group()), floor_trap: buildDrain, tank: buildTank,
 };
-export const KINDS = Object.keys(BUILDERS);
 
 // Build a piece. Returns a THREE.Group placed at the footprint (position, rotation set), or null for unknown kinds.
 // userData: { kind, triangles, drawCalls, W, D, side }.

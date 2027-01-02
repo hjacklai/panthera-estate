@@ -10,7 +10,6 @@ const I18N = {
     "nav.site":   "Site plan",
     "nav.location": "Location",
     "nav.register": "Register",
-    "nav.cta": "Register interest",
 
     "hero.h1.a": "Exclusive freehold,",
     "hero.h1.b": "park-facing homes.",
@@ -35,13 +34,6 @@ const I18N = {
     "idea.p3.h": "Close to work",
     "idea.p3.t": "Tech jobs close by, town within 15 minutes.",
 
-    "glance.eyebrow": "At a glance",
-    "glance.title": "What you get.",
-    "glance.lede": "A freehold home in a growing town, while it is still quiet.",
-    "g1.k": "Central green",    "g1.v": "700+",  "g1.u": "m² of shared green",
-    "g2.k": "Homes",          "g2.v": "Just 19",     "g2.u": "3 bungalow · 16 semi-D",
-    "g3.k": "From",           "g3.v": "RM 712.5k","g3.u": "Pre-launch 2026 · register early",
-    "g5.k": "Central green",  "g5.v": "700+",    "g5.u": "m²", "g5.s": "Shared open space, never built over",
 
     "site.note1.h": "Central green",
     "site.note1.t": "A shared green inside the estate.",
@@ -57,10 +49,10 @@ const I18N = {
     "h.semid.price.l": "From",
     "h.semid.price.v": "RM 712,500",
     "h.semid.s1.k": "Built-up", "h.semid.s1.v": "2,006", "h.semid.s1.u": "sq ft",
-    "h.semid.s2.k": "Land size", "h.semid.s2.v": "2,260–3,423 sq ft", "h.semid.s2.u": "",
+    "h.semid.s2.k": "Land size", "h.semid.s2.v": "2,260–3,423 sq ft",
     "h.semid.s3.k": "Bedrooms", "h.semid.s3.v": "4",
     "h.semid.s4.k": "Bathrooms", "h.semid.s4.v": "4",
-    "h.semid.s5.k": "Slab-to-slab heights", "h.semid.s5.v": "3.7 m downstairs · 3.45 m upstairs", "h.semid.s5.u": "",
+    "h.semid.s5.k": "Slab-to-slab heights", "h.semid.s5.v": "3.7 m downstairs · 3.45 m upstairs",
     "h.semid.s6.k": "Tenure", "h.semid.s6.v": "Freehold",
 
     "h.bungalow.name": "The Bungalow",
@@ -68,17 +60,12 @@ const I18N = {
     "h.bungalow.price.l": "From",
     "h.bungalow.price.v": "RM 1,220,000",
     "h.bungalow.s1.k": "Built-up", "h.bungalow.s1.v": "2,642", "h.bungalow.s1.u": "sq ft",
-    "h.bungalow.s2.k": "Land size", "h.bungalow.s2.v": "3,832–5,308 sq ft", "h.bungalow.s2.u": "",
+    "h.bungalow.s2.k": "Land size", "h.bungalow.s2.v": "3,832–5,308 sq ft",
     "h.bungalow.s3.k": "Bedrooms", "h.bungalow.s3.v": "4+1",
     "h.bungalow.s4.k": "Bathrooms", "h.bungalow.s4.v": "5+1",
-    "h.bungalow.s5.k": "Slab-to-slab heights", "h.bungalow.s5.v": "3.7 m downstairs · 3.45 m upstairs", "h.bungalow.s5.u": "",
+    "h.bungalow.s5.k": "Slab-to-slab heights", "h.bungalow.s5.v": "3.7 m downstairs · 3.45 m upstairs",
     "h.bungalow.s6.k": "Tenure", "h.bungalow.s6.v": "Freehold",
 
-    "pricing.title": "What each home costs.",
-    "pricing.lede": "Two freehold house types, sharing the green.",
-    "pricing.lede.sd": "Sixteen freehold semi-Ds, sharing the green.",
-    "pricing.lede.bg": "Three freehold bungalows, the largest homes in the estate.",
-    "pricing.frame.bg": "Bungalows from RM 1.22 million, each priced by its land size. WhatsApp our sales team for the current list.",
     "pricing.frame": "Pre-launch prices: Semi-D from RM 712,500, bungalow from RM 1.22 million. Register for the full lot-by-lot list.",
     "pricing.cta.title": "Want the full lot-by-lot list?",
     "pricing.cta.body": "WhatsApp our sales team. We send the current list, with availability and Bumi-lot status, the same day.",
@@ -199,9 +186,6 @@ const I18N = {
     "reg.contact.wa.h": "WhatsApp sales",
     "reg.contact.wa.n": "+60 17-598 1858",
     "reg.contact.wa.cta": "Open WhatsApp ↗",
-    "reg.contact.dev.h": "Developer",
-    "reg.contact.dev.n": "Panthera Development Sdn. Bhd.",
-    "reg.contact.dev.b": "Sales enquiries Mon–Sat, 9am–6pm.",
     "reg.contact.fin.h": "Mortgage help",
     "reg.contact.fin.n": "Any major bank",
     "reg.contact.fin.b": "We help you prepare and submit the application. The loan margin and rate are what your bank approves.",
@@ -254,7 +238,7 @@ const I18N = {
     "map.t.streets": "Map", "map.t.satellite": "Satellite", "map.t.terrain": "Terrain",
     "map.f.all": "All", "map.f.daily": "Daily", "map.f.schools": "Schools", "map.f.lifestyle": "Play & lifestyle", "map.f.connect": "Connect", "map.f.future": "Jobs & industry",
     "map.note": "The pin marks the exact site. Drag or zoom the map (two fingers on mobile). Tap a numbered pin for details, use the filters to show one type of place, or tap a row in the list below to find it on the map.",
-    "loc.em.walk": "walkable", "loc.em.across": "across the road", "loc.em.gp": "(GP clinic)", "loc.em.amdi": "(cancer centre, formerly AMDI)", "loc.min": "min",
+    "loc.em.across": "across the road", "loc.em.gp": "(GP clinic)", "loc.em.amdi": "(cancer centre, formerly AMDI)", "loc.min": "min",
     // aria-label (data-i18n-aria) and alt text (data-i18n-alt); the alt values are the current alts
     "aria.lang": "Language", "aria.primary": "Primary", "aria.glance": "At a glance", "aria.hometype": "Home type", "aria.why": "Why register now", "aria.wa": "WhatsApp sales", "aria.filter": "Filter amenities",
     "alt.hero": "Aerial view of Panthera Bertam at golden hour: 19 homes around the shared central green. 3D render, artist's impression",
@@ -288,7 +272,6 @@ const I18N = {
     "nav.pricing": "Harga",
     "nav.faq": "FAQ",
     "nav.register": "Daftar minat",
-    "nav.cta": "Daftar minat",
 
     "hero.h1.a": "Rumah eksklusif pegangan bebas,",
     "hero.h1.b": "menghadap taman.",
@@ -313,13 +296,6 @@ const I18N = {
     "idea.p3.h": "Dekat tempat kerja",
     "idea.p3.t": "Kerja teknologi berdekatan, bandar dalam 15 minit.",
 
-    "glance.eyebrow": "Ringkasan",
-    "glance.title": "Apa yang anda dapat.",
-    "glance.lede": "Rumah pegangan bebas di bandar yang sedang berkembang, ketika ia masih tenang.",
-    "g1.k": "Kawasan lapang",   "g1.v": "700+",  "g1.u": "m² taman dikongsi",
-    "g2.k": "Rumah",         "g2.v": "Hanya 19",     "g2.u": "3 banglo · 16 berkembar",
-    "g3.k": "Bermula",       "g3.v": "RM 712.5k","g3.u": "Pra-pelancaran 2026 · daftar awal",
-    "g5.k": "Kawasan lapang", "g5.v": "700+",   "g5.u": "m²", "g5.s": "Ruang lapang dikongsi, tidak akan dibina",
 
     "site.note1.h": "Kawasan lapang",
     "site.note1.t": "Taman bersama di dalam kawasan perumahan.",
@@ -335,10 +311,10 @@ const I18N = {
     "h.semid.price.l": "Bermula",
     "h.semid.price.v": "RM 712,500",
     "h.semid.s1.k": "Keluasan binaan", "h.semid.s1.v": "2,006", "h.semid.s1.u": "kp",
-    "h.semid.s2.k": "Saiz tanah", "h.semid.s2.v": "2,260–3,423 kp", "h.semid.s2.u": "",
+    "h.semid.s2.k": "Saiz tanah", "h.semid.s2.v": "2,260–3,423 kp",
     "h.semid.s3.k": "Bilik tidur", "h.semid.s3.v": "4",
     "h.semid.s4.k": "Bilik air", "h.semid.s4.v": "4",
-    "h.semid.s5.k": "Tinggi papak ke papak", "h.semid.s5.v": "3.7 m tingkat bawah · 3.45 m tingkat atas", "h.semid.s5.u": "",
+    "h.semid.s5.k": "Tinggi papak ke papak", "h.semid.s5.v": "3.7 m tingkat bawah · 3.45 m tingkat atas",
     "h.semid.s6.k": "Pegangan", "h.semid.s6.v": "Bebas",
 
     "h.bungalow.name": "Banglo",
@@ -346,17 +322,12 @@ const I18N = {
     "h.bungalow.price.l": "Bermula",
     "h.bungalow.price.v": "RM 1,220,000",
     "h.bungalow.s1.k": "Keluasan binaan", "h.bungalow.s1.v": "2,642", "h.bungalow.s1.u": "kp",
-    "h.bungalow.s2.k": "Saiz tanah", "h.bungalow.s2.v": "3,832–5,308 kp", "h.bungalow.s2.u": "",
+    "h.bungalow.s2.k": "Saiz tanah", "h.bungalow.s2.v": "3,832–5,308 kp",
     "h.bungalow.s3.k": "Bilik tidur", "h.bungalow.s3.v": "4+1",
     "h.bungalow.s4.k": "Bilik air", "h.bungalow.s4.v": "5+1",
-    "h.bungalow.s5.k": "Tinggi papak ke papak", "h.bungalow.s5.v": "3.7 m tingkat bawah · 3.45 m tingkat atas", "h.bungalow.s5.u": "",
+    "h.bungalow.s5.k": "Tinggi papak ke papak", "h.bungalow.s5.v": "3.7 m tingkat bawah · 3.45 m tingkat atas",
     "h.bungalow.s6.k": "Pegangan", "h.bungalow.s6.v": "Bebas",
 
-    "pricing.title": "Harga setiap rumah.",
-    "pricing.lede": "Dua jenis rumah pegangan bebas, berkongsi taman yang sama.",
-    "pricing.lede.sd": "Enam belas rumah berkembar pegangan bebas, berkongsi taman yang sama.",
-    "pricing.lede.bg": "Tiga banglo pegangan bebas, rumah terbesar di kediaman ini.",
-    "pricing.frame.bg": "Banglo dari RM 1.22 juta, setiap satunya dihargai mengikut saiz tanah. WhatsApp pasukan jualan kami untuk senarai terkini.",
     "pricing.frame": "Harga pra-pelancaran: rumah berkembar dari RM 712,500, banglo dari RM 1.22 juta. Daftar untuk senarai penuh setiap lot.",
     "pricing.cta.title": "Mahukan senarai harga lot-demi-lot?",
     "pricing.cta.body": "WhatsApp pasukan jualan kami. Kami hantar senarai terkini, dengan status ketersediaan dan lot Bumi, pada hari yang sama.",
@@ -477,9 +448,6 @@ const I18N = {
     "reg.contact.wa.h": "WhatsApp jualan",
     "reg.contact.wa.n": "+60 17-598 1858",
     "reg.contact.wa.cta": "Buka WhatsApp ↗",
-    "reg.contact.dev.h": "Pemaju",
-    "reg.contact.dev.n": "Panthera Development Sdn. Bhd.",
-    "reg.contact.dev.b": "Pertanyaan jualan Isnin–Sabtu, 9pg–6ptg.",
     "reg.contact.fin.h": "Bantuan pinjaman",
     "reg.contact.fin.n": "Mana-mana bank utama",
     "reg.contact.fin.b": "Kami bantu anda menyediakan dan menghantar permohonan. Margin dan kadar pinjaman adalah seperti yang diluluskan oleh bank anda.",
@@ -509,7 +477,6 @@ const I18N = {
     "nav.menu": "Menu laman",
     "hx.optin": "Lihat kediaman dalam 3D",
     "hx.optin.note": "kira-kira 1.6 MB",
-    "hx.loading": "Memuatkan kediaman",
     "hx.stage": "Paparan 3D kediaman",
     "hx.stage.role": "Paparan 3D kediaman",
     "hx.l1": "16 rumah berkembar dan 3 banglo.",
@@ -524,13 +491,7 @@ const I18N = {
     "hx.prev": "Sebelumnya",
     "hx.sound": "Bunyi suasana desa",
     "hx.walk": "Jelajah dalam rumah",
-    "hx.walk.sd": "Jelajah dalam rumah Berkembar →",
-    "hx.walk.bg": "Jelajah dalam Banglo →",
     "hx.close": "Tutup",
-    "hx.tod": "Waktu",
-    "hx.tod.day": "Siang",
-    "hx.tod.golden": "Senja",
-    "hx.tod.night": "Malam",
     "hx.choose": "Pilih rumah",
     "hx.tour": "Lawatan maya 3D",
     "hx.back": "Kembali ke kediaman",
@@ -557,7 +518,7 @@ const I18N = {
     "map.t.streets": "Peta", "map.t.satellite": "Satelit", "map.t.terrain": "Rupa bumi",
     "map.f.all": "Semua", "map.f.daily": "Harian", "map.f.schools": "Sekolah", "map.f.lifestyle": "Riadah & gaya hidup", "map.f.connect": "Perhubungan", "map.f.future": "Pekerjaan & industri",
     "map.note": "Pin menunjukkan lokasi tapak sebenar. Seret atau zum peta (dua jari di telefon). Ketik pin bernombor untuk butiran, guna penapis untuk memaparkan satu jenis tempat, atau ketik satu baris dalam senarai di bawah untuk mencarinya di peta.",
-    "loc.em.walk": "boleh berjalan kaki", "loc.em.across": "di seberang jalan", "loc.em.gp": "(klinik am)", "loc.em.amdi": "(pusat kanser, dahulu AMDI)", "loc.min": "minit",
+    "loc.em.across": "di seberang jalan", "loc.em.gp": "(klinik am)", "loc.em.amdi": "(pusat kanser, dahulu AMDI)", "loc.min": "minit",
     "aria.lang": "Bahasa", "aria.primary": "Navigasi utama", "aria.glance": "Sekilas pandang", "aria.hometype": "Jenis rumah", "aria.why": "Kenapa daftar sekarang", "aria.wa": "WhatsApp jualan", "aria.filter": "Tapis kemudahan",
     "alt.hero": "Pandangan udara Panthera Bertam pada waktu senja: 19 rumah mengelilingi taman pusat yang dikongsi. Paparan 3D, gambaran artis",
     "alt.sd.hero": "Rumah berkembar di Panthera Bertam pada waktu senja, gambaran artis",
@@ -587,7 +548,6 @@ const I18N = {
     "nav.pricing": "价格",
     "nav.faq": "常见问题",
     "nav.register": "登记意向",
-    "nav.cta": "登记意向",
 
     "hero.h1.a": "仅 19 户的永久地契住宅，",
     "hero.h1.b": "面向公园。",
@@ -612,13 +572,6 @@ const I18N = {
     "idea.p3.h": "靠近工作地点",
     "idea.p3.t": "科技工作就在附近，市镇 15 分钟内可到。",
 
-    "glance.eyebrow": "概览",
-    "glance.title": "您将拥有什么。",
-    "glance.lede": "在一个正在发展、仍然宁静的市镇，拥有一间永久地契的家。",
-    "g1.k": "中央绿地", "g1.v": "700+",  "g1.u": "m² 共享绿地",
-    "g2.k": "户数",        "g2.v": "仅 19 户",     "g2.u": "3 独立 · 16 半独立",
-    "g3.k": "起价",        "g3.v": "RM 712.5k","g3.u": "2026 预发布 · 提早登记",
-    "g5.k": "中央绿地",     "g5.v": "700+",    "g5.u": "m²", "g5.s": "永久共享开放空间，永不建房",
 
     "site.note1.h": "中央绿地",
     "site.note1.t": "园区内的共享绿地。",
@@ -634,10 +587,10 @@ const I18N = {
     "h.semid.price.l": "起价",
     "h.semid.price.v": "RM 712,500",
     "h.semid.s1.k": "建筑面积", "h.semid.s1.v": "2,006", "h.semid.s1.u": "平方英尺",
-    "h.semid.s2.k": "土地面积", "h.semid.s2.v": "2,260–3,423 平方英尺", "h.semid.s2.u": "",
+    "h.semid.s2.k": "土地面积", "h.semid.s2.v": "2,260–3,423 平方英尺",
     "h.semid.s3.k": "卧室", "h.semid.s3.v": "4",
     "h.semid.s4.k": "浴室", "h.semid.s4.v": "4",
-    "h.semid.s5.k": "层高", "h.semid.s5.v": "楼下 3.7 米 · 楼上 3.45 米", "h.semid.s5.u": "",
+    "h.semid.s5.k": "层高", "h.semid.s5.v": "楼下 3.7 米 · 楼上 3.45 米",
     "h.semid.s6.k": "地契", "h.semid.s6.v": "永久",
 
     "h.bungalow.name": "独立式",
@@ -645,17 +598,12 @@ const I18N = {
     "h.bungalow.price.l": "起价",
     "h.bungalow.price.v": "RM 1,220,000",
     "h.bungalow.s1.k": "建筑面积", "h.bungalow.s1.v": "2,642", "h.bungalow.s1.u": "平方英尺",
-    "h.bungalow.s2.k": "土地面积", "h.bungalow.s2.v": "3,832–5,308 平方英尺", "h.bungalow.s2.u": "",
+    "h.bungalow.s2.k": "土地面积", "h.bungalow.s2.v": "3,832–5,308 平方英尺",
     "h.bungalow.s3.k": "卧室", "h.bungalow.s3.v": "4+1",
     "h.bungalow.s4.k": "浴室", "h.bungalow.s4.v": "5+1",
-    "h.bungalow.s5.k": "层高", "h.bungalow.s5.v": "楼下 3.7 米 · 楼上 3.45 米", "h.bungalow.s5.u": "",
+    "h.bungalow.s5.k": "层高", "h.bungalow.s5.v": "楼下 3.7 米 · 楼上 3.45 米",
     "h.bungalow.s6.k": "地契", "h.bungalow.s6.v": "永久",
 
-    "pricing.title": "每间房屋的价格。",
-    "pricing.lede": "两种永久地契户型，共用同一片绿地。",
-    "pricing.lede.sd": "16 间永久地契半独立式洋房，共用同一片绿地。",
-    "pricing.lede.bg": "3 间永久地契独立式洋房，项目中最大的住宅。",
-    "pricing.frame.bg": "独立式洋房 RM 1,220,000 起，每间按土地面积定价。WhatsApp 销售团队，获取最新价目。",
     "pricing.frame": "预发布价格：半独立式洋房 RM 712,500 起，独立式洋房 RM 1,220,000 起。登记即可获取完整的逐户价目表。",
     "pricing.cta.title": "需要完整的逐户价目表？",
     "pricing.cta.body": "WhatsApp 联系销售团队，我们当天发送最新价目表，附库存与土著固打单位状况。",
@@ -776,9 +724,6 @@ const I18N = {
     "reg.contact.wa.h": "WhatsApp 销售",
     "reg.contact.wa.n": "+60 17-598 1858",
     "reg.contact.wa.cta": "打开 WhatsApp ↗",
-    "reg.contact.dev.h": "发展商",
-    "reg.contact.dev.n": "Panthera Development Sdn. Bhd.",
-    "reg.contact.dev.b": "销售咨询 周一至周六，上午 9 时至下午 6 时。",
     "reg.contact.fin.h": "贷款协助",
     "reg.contact.fin.n": "任何大型银行",
     "reg.contact.fin.b": "我们协助您准备并提交贷款申请。贷款成数与利率以银行批准为准。",
@@ -808,7 +753,6 @@ const I18N = {
     "nav.menu": "网站菜单",
     "hx.optin": "以 3D 浏览整个项目",
     "hx.optin.note": "约 1.6 MB",
-    "hx.loading": "正在载入项目",
     "hx.stage": "项目 3D 视图",
     "hx.stage.role": "项目 3D 视图",
     "hx.l1": "16 间半独立式与 3 间独立式洋房。",
@@ -823,13 +767,7 @@ const I18N = {
     "hx.prev": "上一个",
     "hx.sound": "乡间环境音",
     "hx.walk": "入内参观",
-    "hx.walk.sd": "入内参观半独立式 →",
-    "hx.walk.bg": "入内参观独立式 →",
     "hx.close": "关闭",
-    "hx.tod": "时段",
-    "hx.tod.day": "白天",
-    "hx.tod.golden": "黄昏",
-    "hx.tod.night": "夜晚",
     "hx.choose": "选择户型",
     "hx.tour": "3D 实景漫游",
     "hx.back": "返回项目",
@@ -856,7 +794,7 @@ const I18N = {
     "map.t.streets": "地图", "map.t.satellite": "卫星", "map.t.terrain": "地形",
     "map.f.all": "全部", "map.f.daily": "日常", "map.f.schools": "学校", "map.f.lifestyle": "休闲与生活", "map.f.connect": "交通", "map.f.future": "就业与产业",
     "map.note": "标记即项目确切位置。可拖动或缩放地图（手机用双指）。点击编号标记查看详情，使用筛选标签只显示某类地点，或点击下方列表中的任一行，在地图上找到它。",
-    "loc.em.walk": "步行可达", "loc.em.across": "就在马路对面", "loc.em.gp": "（普通科诊所）", "loc.em.amdi": "（癌症中心，前称 AMDI）", "loc.min": "分钟",
+    "loc.em.across": "就在马路对面", "loc.em.gp": "（普通科诊所）", "loc.em.amdi": "（癌症中心，前称 AMDI）", "loc.min": "分钟",
     "aria.lang": "语言", "aria.primary": "主导航", "aria.glance": "概览", "aria.hometype": "房型", "aria.why": "为何现在登记", "aria.wa": "WhatsApp 销售", "aria.filter": "筛选周边设施",
     "alt.hero": "黄昏时分的 Panthera Bertam 鸟瞰图：19 户围绕共享中央绿地。3D 渲染图，艺术家构想",
     "alt.sd.hero": "黄昏时分的 Panthera Bertam 半独立式住宅，艺术家构想",
@@ -1130,8 +1068,6 @@ document.addEventListener("DOMContentLoaded", () => {
   initLocationMapWhenVisible();
   initDockSpy();
   initScrollProgress();
-  // initTopoParallax() removed (Nov 2026): it wrote --scroll-parallax on <html> every scroll
-  // event and nothing reads that property, so each scroll re-styled the page for nothing.
 });
 
 /* ── Scroll progress indicator ──────────────────
@@ -1263,7 +1199,6 @@ const TILE_LAYERS = {
 let leafletMap = null;
 let leafletMarkers = {};  // id -> L.Marker
 let leafletTileLayer = null;
-let leafletPopupOpen = null;
 
 // Leaflet (~150KB JS+CSS) and its map tiles are only pulled in when the map
 // scrolls near the viewport, so the initial page load stays light. The map is
@@ -1436,11 +1371,9 @@ function initLocationMap(){
       .bindPopup(popupHtml(id, data), { className: "loc-pop", maxWidth: 280 });
     marker.on("popupopen", () => {
       document.querySelectorAll('.amen [data-pin="' + id + '"]').forEach(li => li.classList.add("is-active"));
-      leafletPopupOpen = id;
     });
     marker.on("popupclose", () => {
       document.querySelectorAll('.amen [data-pin="' + id + '"]').forEach(li => li.classList.remove("is-active"));
-      if (leafletPopupOpen === id) leafletPopupOpen = null;
     });
     leafletMarkers[id] = marker;
   });
@@ -1709,14 +1642,12 @@ const PIN_DATA = {
   "34": { name: "Penang Port · North Butterworth Container Terminal", cat: "future", catLabel: "Jobs & Industry", time: "28 min", dist: "≈25 km SW by road", gmaps: "5.4243,100.3683" }
 };
 
-// showPinDetail() + initMapPopup() removed, Leaflet handles popups natively now.
-
 /* ── Dock active state (scroll-spy) ──────────── */
 function initDockSpy(){
   const items = document.querySelectorAll(".dock a[data-dock]");
   if (!items.length) return;
   const map = {
-    estate:   ["estate", "glance"],
+    estate:   ["estate"],
     homes:    ["homes", "bungalow"],
     site:     ["bertam", "pricing", "calculator"],
     location: ["location"],

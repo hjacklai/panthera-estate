@@ -2,9 +2,9 @@
 //
 // The hero section is a sticky stage over a runway (hero-boot.js). Scroll progress through the runway plays a
 // scripted camera path over the baked estate at golden hour: the whole estate from high up, down over the
-// central green, along the estate road, settling on the Semi-D pair and the bungalow. Pins and cards appear at
+// central green, along the estate road, settling on the Semi-D pair and the bungalow. Pins appear at
 // the end of the runway; on desktop a mouse drag then orbits gently (wheel always scrolls the page).
-// Choosing a home (its pin's card, or the Semi-D | Bungalow pill) opens the tour overlay (explore.js): the camera
+// Choosing a home (the Semi-D | Bungalow pill) opens the tour overlay (explore.js): the camera
 // comes down onto the plot and the walkthrough takes over on this same canvas.
 // Arrival: the poster photo stays; the 3D builds hidden. The first key matches the photo's own viewpoint, and over
 // the first half screen of scroll the photo dissolves into the 3D (scrolling back to the top brings the photo back).
@@ -48,7 +48,7 @@ const LINES = [[0.03, 0.40], [0.44, 0.95]];
 // camera does; no l1 (the headline already says it). Owner: "people no enough time to read"
 const LINES_APP = [null, [600, 6800]], LINE_FADE = 450;
 const PINS_AT = 0.93;
-const POI = {   // anchors (estate frame) and what each card says
+const POI = {   // anchors (estate frame) and what each pin is
   // the estate itself carries no labels (owner, Nov 2026: "no need show" the Semi-D, Bungalow, Central green, Playground
   // and Estate entrance pills): the walk-in pill below opens either home, and the page carries the facts
   // app mode only (one 3D screen, owner, Nov 2026): LOCATION on the main road (the lift into the map), and quiet
@@ -147,7 +147,7 @@ export async function start(o) {
   const hasLoc = !!document.getElementById('loc-leaflet');   // the Location pin only where the page has its map
   // app mode: Location lives in the bottom bar now, so no compass on the 3D (owner, Nov 2026: "no need keep compass icon")
   const pins = Object.entries(POI).filter(([id, d]) => (id !== 'location' || hasLoc) && (!d.app || APP)).map(([id, d]) => {
-    const b = el('button', 'hx-pin' + (d.go ? ' hx-pin-go' : '') + (d.feat ? ' hx-feat' : ''), d.go || d.feat ? { type: 'button', 'data-id': id, tabindex: '-1' } : { type: 'button', 'aria-haspopup': 'dialog', 'aria-controls': 'hx-card', 'data-id': id, tabindex: '-1' });
+    const b = el('button', 'hx-pin' + (d.go ? ' hx-pin-go' : '') + (d.feat ? ' hx-feat' : ''), { type: 'button', 'data-id': id, tabindex: '-1' });
     const lab = i18n(el('span', 'hx-pin-t'), d.label || 'hx.pin.' + id), pl = el('span', 'hx-pin-l');
     if (d.feat) {   // an icon only (its name shows on hover and to screen readers)
       const ic = el('span', 'hx-feat-ic', { 'aria-hidden': 'true' }), src = d.svg ? Object.assign(document.createElement('template'), { innerHTML: d.svg }).content.firstElementChild : d.ico && document.querySelector(d.ico);
@@ -164,13 +164,6 @@ export async function start(o) {
     pinsNav.append(b);
     return { id, ...d, b, w: 0, h: 0, on: false, x: 0, y: 0, world: null };
   });
-  const card = el('div', 'hx-card', { id: 'hx-card', role: 'dialog', 'aria-modal': 'false', 'aria-labelledby': 'hx-card-h', hidden: '' });
-  const cardH = el('h3', 'hx-card-h', { id: 'hx-card-h', tabindex: '-1' }), cardT = el('p', 'hx-card-t'), cardP = el('p', 'hx-card-p'), cardN = el('p', 'hx-card-n');
-  const cardWalk = el('a', 'hx-card-walk'); i18n(cardWalk, 'hx.walk');
-  const cardX = el('button', 'hx-card-x', { type: 'button', 'aria-label': T('hx.close'), 'data-i18n-aria': 'hx.close' }, '×');
-  card.append(cardX, cardH, cardT, cardP, cardN, cardWalk);
-  const tod = el('div', 'hx-tod', { role: 'radiogroup', 'aria-label': T('hx.tod'), 'data-i18n-aria': 'hx.tod' });
-  const todBtns = ['day', 'golden', 'night'].map(n => { const b = i18n(el('button', 'hx-tod-b', { type: 'button', role: 'radio', 'aria-checked': 'false', 'data-tod': n }), 'hx.tod.' + n); tod.append(b); return b; });
   // One pill, two ways in (owner, Nov 2026: "maybe 2 button? semid and bungalow in one pill"): a '3D walkthrough /
   // Walk inside' head with a 3D-house mark, then big Semi-D and Bungalow buttons straight into that home's tour. The
   // home the landing page is on (its own pill, home-toggle.js) is the filled one. Shown once the flight has ended.
@@ -192,7 +185,7 @@ export async function start(o) {
   const discHref = () => { const l = (html.lang || 'en').toLowerCase(); disc.href = l.startsWith('ms') ? '/ms/disclaimer/' : l.startsWith('zh') ? '/zh/disclaimer/' : '/disclaimer/'; };
   discHref(); new MutationObserver(discHref).observe(html, { attributes: true, attributeFilter: ['lang'] });
   credits.append(disc);
-  ui.append(lines, pinsNav, card, homes, credits);   // no time-of-day switch on the landing hero (owner, Nov 2026): always golden hour
+  ui.append(lines, pinsNav, homes, credits);   // no time-of-day switch on the landing hero (owner, Nov 2026): always golden hour
   hero.append(ui);
 
   // ---------- renderer ----------
@@ -404,17 +397,16 @@ export async function start(o) {
     if (a) p.world = V(a.xz[0], p.ay, a.xz[1]);
     else if (p.xz) p.world = V(p.xz[0], p.ay, p.xz[1]);   // not in the baked pack: its own anchor
   }
-  let openId = null;
   const v3 = V(0, 0, 0);
   const topbar = document.querySelector('.topbar');
   function layoutPins(show) {
     const sr = stage.getBoundingClientRect(), cr = copyEl && copyEl.getBoundingClientRect();
     if (cr) copyRect = { l: cr.left - sr.left - 8, t: cr.top - sr.top - 8, r: cr.right - sr.left + 8, b: cr.bottom - sr.top + 8 };
     // nothing to place or take down (the intro, before the pins show): skip the measuring below, a forced layout a frame
-    if (!show && !openId && !pins.some(p => p.on)) return;
+    if (!show && !pins.some(p => p.on)) return;
     const placed = [], top = Math.max(8, topInset + 8);
-    for (const e of lineEls) if (+e.style.opacity > 0.3 && !openId) { const t = e.getBoundingClientRect(); placed.push({ l: t.left - sr.left - 6, r: t.right - sr.left + 6, t: t.top - sr.top - 6, b: t.bottom - sr.top + 6 }); }
-    for (const c of [tod, homes]) if (c.isConnected && getComputedStyle(c).visibility !== 'hidden') { const t = c.getBoundingClientRect(); placed.push({ l: t.left - sr.left - 6, r: t.right - sr.left + 6, t: t.top - sr.top - 6, b: t.bottom - sr.top + 6 }); }
+    for (const e of lineEls) if (+e.style.opacity > 0.3) { const t = e.getBoundingClientRect(); placed.push({ l: t.left - sr.left - 6, r: t.right - sr.left + 6, t: t.top - sr.top - 6, b: t.bottom - sr.top + 6 }); }
+    for (const c of [homes]) if (c.isConnected && getComputedStyle(c).visibility !== 'hidden') { const t = c.getBoundingClientRect(); placed.push({ l: t.left - sr.left - 6, r: t.right - sr.left + 6, t: t.top - sr.top - 6, b: t.bottom - sr.top + 6 }); }
     // app mode: the caption is in the way too, and nothing may sit below the menu
     const capEl = APP && document.querySelector('.hxa-cap:not([hidden])');
     if (capEl) { const t = capEl.getBoundingClientRect(); placed.push({ l: t.left - sr.left - 6, r: t.right - sr.left + 6, t: t.top - sr.top - 6, b: t.bottom - sr.top + 6 }); }
@@ -486,61 +478,20 @@ export async function start(o) {
         if (on) placed.push(r);
       }
       if (on) p.b.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
-      if (on !== p.on) { p.on = on; p.b.classList.toggle('on', on); p.b.tabIndex = on ? 0 : -1; if (!on && openId === p.id) closeCard(); }
+      if (on !== p.on) { p.on = on; p.b.classList.toggle('on', on); p.b.tabIndex = on ? 0 : -1; }
     }
-    if (openId) positionCard();
-  }
-  function openCard(id) {
-    const p = pins.find(q => q.id === id); if (!p) return;
-    openId = id;
-    i18n(cardH, 'hx.pin.' + id);
-    i18n(cardT, 'hx.card.' + id + '.t');
-    cardP.hidden = !p.home; if (p.home) i18n(cardP, 'hx.card.' + id + '.p');
-    cardN.hidden = !p.note; if (p.note) i18n(cardN, 'hx.card.' + id + '.n');
-    cardWalk.hidden = !p.home; if (p.home) cardWalk.href = base + 'index.html?home=' + p.home;
-    for (const q of pins) q.b.classList.toggle('sel', q.id === id), q.b.setAttribute('aria-expanded', String(q.id === id));
-    card.hidden = false; ui.classList.add('hx-card-open'); positionCard();
-    cardH.focus({ preventScroll: true });
-    if (p.home) intent(p.home);   // start building that home's walkthrough now
-  }
-  function closeCard(focusPin) {
-    if (!openId) return;
-    const p = pins.find(q => q.id === openId); openId = null; card.hidden = true; ui.classList.remove('hx-card-open');
-    for (const q of pins) q.b.classList.remove('sel'), q.b.setAttribute('aria-expanded', 'false');
-    if (focusPin && p && p.on) p.b.focus({ preventScroll: true });
-  }
-  function positionCard() {
-    if (W < 760) { card.classList.add('sheet'); card.style.transform = ''; return; }
-    card.classList.remove('sheet');
-    const p = pins.find(q => q.id === openId); if (!p) return;
-    const cw = card.offsetWidth || 300, ch = card.offsetHeight || 180;
-    let x = p.x + 18, y = p.y - ch / 2;
-    if (x + cw > W - 16) x = p.x - 18 - cw;
-    x = clamp(x, 16, W - cw - 16); y = clamp(y, 76, H - ch - 16);
-    card.style.transform = `translate(${x.toFixed(0)}px, ${y.toFixed(0)}px)`;
   }
   pinsNav.addEventListener('click', e => {
     const b = e.target.closest('.hx-pin'); if (!b) return; const id = b.dataset.id;
-    if (POI[id] && POI[id].go) { closeCard(); if (app) app.open(POI[id].go); else goLocation(); return; }
+    if (POI[id] && POI[id].go) { if (app) app.open(POI[id].go); else goLocation(); return; }
     if (POI[id] && POI[id].feat) { if (app) app.feature(POI[id].opens || id); return; }   // (goLocation ignores it while a move runs)   // straight out to the Location map
-    if (openId === id) closeCard(true); else openCard(id);
   });
-  cardX.addEventListener('click', () => closeCard(true));
-  ui.addEventListener('keydown', e => { if (e.key === 'Escape' && openId) { closeCard(true); e.stopPropagation(); } });
 
   // ---------- time of day ----------
-  const markTod = n => todBtns.forEach(b => { const on = b.dataset.tod === n; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
-  markTod(todName);
   const pickTod = n => {
     if (n === todName) return;
-    todName = n; markTod(n); todCtl.set(n); if (n === 'night') loadPools();
-    try { localStorage.setItem('panthera.hx.tod', n); } catch (e) { /* private mode */ }
+    todName = n; todCtl.set(n); if (n === 'night') loadPools();
   };
-  tod.addEventListener('click', e => { const b = e.target.closest('.hx-tod-b'); if (b) pickTod(b.dataset.tod); });
-  tod.addEventListener('keydown', e => {
-    const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
-    const i = (todBtns.findIndex(b => b.dataset.tod === todName) + d + 3) % 3; pickTod(todBtns[i].dataset.tod); todBtns[i].focus(); e.preventDefault();
-  });
   // language switches: pins re-measure (the dict update itself is done by app.js applyI18n)
   // (and the stage's role description, which data-i18n-aria does not cover)
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.lang button')) setTimeout(() => { for (const p of pins) p.w = 0; stage.setAttribute('aria-roledescription', T('hx.stage.role')); dirty = true; need(); }, 0); });
@@ -941,7 +892,7 @@ float hxNoise( vec2 p ) {
     slotM: h => new THREE.Matrix4().fromArray(slotOf(h).M),
     plotCentre: h => V(0, 0, -6).applyMatrix4(new THREE.Matrix4().fromArray(slotOf(h).M)),
     hold(on) { held = on; if (on) { raf = 0; kbCss = ''; canvas.style.transform = ''; } else { last = 0; if (resizeMissed) resize(); dirty = true; need(); } },
-    leaving(on) { hero.classList.toggle('hx-leave', on); ui.inert = on; document.documentElement.classList.toggle('pbw-going', on); if (on) closeCard(); },   // inert: the faded pins and buttons take no clicks or focus
+    leaving(on) { hero.classList.toggle('hx-leave', on); ui.inert = on; document.documentElement.classList.toggle('pbw-going', on); },   // inert: the faded pins and buttons take no clicks or focus
     // only when the size or sharpness really changes: each call reallocates the drawing buffer (the tour calls these at
     // every hand-over, mid-flight on phones)
     sizeTo(box) { const w = Math.max(1, box.clientWidth), h = Math.max(1, box.clientHeight), sz = renderer.getSize(new THREE.Vector2()); if (sz.x !== w || sz.y !== h) renderer.setSize(w, h, false); },
@@ -967,7 +918,7 @@ float hxNoise( vec2 p ) {
     },
   };
   let tourP = null;
-  const tour = () => tourP || (tourP = import(base + 'explore.js?v=45').then(m => m.createTour(ctx)).catch(e => { tourP = null; throw e; }));
+  const tour = () => tourP || (tourP = import(base + 'explore.js?v=46').then(m => m.createTour(ctx)).catch(e => { tourP = null; throw e; }));
   function intent(h) { tour().then(t => t.prefetch(h)).catch(() => {}); }
   // the tour's files fetched (and its modules compiled, not run) as soon as the intro settles, at low priority: the
   // background build above, or a tap on Walk inside, then finds them on the device instead of a chain of 3-4 round
@@ -976,7 +927,7 @@ float hxNoise( vec2 p ) {
   function warmTour(h) {   // (its once-only mark is on the function itself: finishIntro may call it before this line has run)
     if (warmTour.done || !APP || o.careful) return; warmTour.done = true;
     const link = (href, cors) => { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = href; l.setAttribute('fetchpriority', 'low'); if (cors) l.crossOrigin = ''; document.head.appendChild(l); };
-    ['explore.js?v=45', 'walk.js?v=163&lib=1', 'estate.js?v=38', 'tropical.js?v=2', 'furniture.js?v=14', 'car.js?v=4'].forEach(u => link(base + u));
+    ['explore.js?v=46', 'walk.js?v=164&lib=1', 'estate.js?v=38', 'tropical.js?v=2', 'furniture.js?v=15', 'car.js?v=4'].forEach(u => link(base + u));
     try {
       for (const a of ['lines/LineSegments2.js', 'lines/LineSegmentsGeometry.js', 'lines/LineMaterial.js', 'geometries/RoundedBoxGeometry.js']) link(import.meta.resolve('three/addons/' + a), true);
     } catch (e) { /* no import.meta.resolve: the tour fetches them itself */ }
@@ -986,11 +937,6 @@ float hxNoise( vec2 p ) {
   }
   const moving = () => hero.classList.contains('hx-leave');   // the tour or the Location move is under way
   function walkInto(h, from) { if (moving()) return; if (!live) { pendingWalk = [h, from]; return; } tour().then(t => t.open(h, from)).catch(e => { console.warn('tour', e); location.href = base + 'index.html?home=' + h; }); }
-  cardWalk.addEventListener('click', e => {
-    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // new tab: the walkthrough page
-    const p = pins.find(q => q.id === openId); if (!p || !p.home) return;
-    e.preventDefault(); walkInto(p.home, cardWalk);
-  });
   homes.addEventListener('click', e => { const b = e.target.closest('.hx-homes-b'); if (b) walkInto(b.dataset.home, b); });
   homes.addEventListener('pointerover', e => { const b = e.target.closest('.hx-homes-b'); if (b && FINE) intent(b.dataset.home); });
   homes.addEventListener('focusin', e => { const b = e.target.closest('.hx-homes-b'); if (b) intent(b.dataset.home); });

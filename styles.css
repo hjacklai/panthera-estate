@@ -175,13 +175,6 @@ input, textarea, select { font: inherit; color: inherit; }
   line-height: 1.02;
   letter-spacing: 0;
 }
-.subtitle{
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: clamp(22px, 2.2vw, 32px);
-  line-height: 1.18;
-  letter-spacing: 0;
-}
 .lede{
   font-size: clamp(15px, 1.1vw, 18px);
   line-height: 1.55;
@@ -270,19 +263,13 @@ section{ position: relative; }
   .product.in .product-img img{ animation: none; }
 }
 
-/* Cinematic scroll: the stat band staggers in, and every home plate
+/* Cinematic scroll: every home plate
    (side perspectives + floor plans) uncovers with a reveal-wipe. */
-.stats.in{ animation: none; }
-.stats.in > div{ animation: revealUp .9s cubic-bezier(.2,.72,.15,1) both; }
-.stats.in > div:nth-child(2){ animation-delay: .12s; }
-.stats.in > div:nth-child(3){ animation-delay: .24s; }
-.stats.in > div:nth-child(4){ animation-delay: .36s; }
 .sketch-row.in .sketch-img img,
 .plans-gallery.in .plan-img img{ animation: cineWipe 1.2s cubic-bezier(.16,1,.3,1) both; }
 .sketch-row.in .sketch-card:nth-child(2) .sketch-img img{ animation-delay: .12s; }
 .plans-gallery.in .plan-card:nth-child(2) .plan-img img{ animation-delay: .12s; }
 @media (prefers-reduced-motion: reduce){
-  .stats.in > div{ animation: none; }
   .sketch-row.in .sketch-img img,
   .plans-gallery.in .plan-img img{ animation: none; }
 }
@@ -328,9 +315,6 @@ section{ position: relative; }
 }
 .section.dark .hd, .section.terra .hd{ border-bottom-color: rgba(242,233,223,0.18); }
 .section.terra .eyebrow.cream{ color: rgba(242,233,223,0.9); }
-
-/* ── OLD nav (hidden, replaced by topbar + dock) ──── */
-.nav{ display: none; }
 
 /* ── Top ribbon (logo center, language right, optional WA left) ── */
 .topbar{
@@ -521,53 +505,6 @@ section{ position: relative; }
 body{ padding-bottom: 90px; }
 @media (max-width: 720px){ body{ padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); } }
 
-.nav{
-  position: sticky; top: 0; z-index: 50;
-  background: rgba(242,233,223,0.92);
-  backdrop-filter: saturate(140%) blur(10px);
-  -webkit-backdrop-filter: saturate(140%) blur(10px);
-  border-bottom: 1px solid var(--rule-soft);
-}
-.nav-inner{
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 16px 0; gap: 16px;
-}
-.brand{
-  display: flex; align-items: center; gap: 12px;
-  font-family: var(--display); font-weight: 300;
-  font-size: 20px; letter-spacing: 0.28em; text-transform: uppercase;
-  color: var(--ink);
-  flex-shrink: 0;
-}
-.brand .mk{
-  width: 48px; height: 30px;
-  display: inline-flex; align-items: center; justify-content: center;
-}
-.brand .mk img{ width: 120%; height: 120%; object-fit: contain; }
-.brand .sub{
-  font-size: 10px; letter-spacing: 0.26em; color: var(--text-mute);
-  margin-left: 2px; font-weight: 400;
-  padding-left: 10px; border-left: 1px solid var(--rule-soft);
-}
-
-.nav-links{
-  display: flex; gap: clamp(14px, 2vw, 32px);
-  font-family: var(--sans); font-size: 12px; letter-spacing: 0.01em; 
-  flex: 1; justify-content: center;
-  min-width: 0; font-variant-numeric: tabular-nums;
-}
-@media (max-width: 1100px){ .nav-links{ display: none; } }
-.nav-links a{ color: var(--ink-soft); transition: color .15s ease; }
-.nav-links a:hover{ color: var(--terra-2); }
-
-.nav-cta{ display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
-.nav-cta .btn-primary .label-short{ display: none; }
-@media (max-width: 720px){
-  .nav-cta .btn-primary .label-long{ display: none; }
-  .nav-cta .btn-primary .label-short{ display: inline; }
-  .nav-cta .btn-primary{ padding: 10px 14px; }
-}
-
 .lang{
   display: inline-flex; align-items: center; gap: 2px;
   font-family: var(--sans); font-size: 12.5px; letter-spacing: 0.01em; 
@@ -691,11 +628,6 @@ body{ padding-bottom: 90px; }
 .hero--cinematic .hero-specs .v{ color: var(--cream); }
 .hero--cinematic .hero-specs .k{ color: rgba(242,233,223,0.72); }
 .hero--cinematic .hero-copy.in > .hero-specs{ animation-delay: .74s; }
-.hero--cinematic .hero-cap{
-  position: absolute; right: clamp(16px, 3vw, 44px); bottom: 12px; z-index: 2;
-  font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
-  color: rgba(242,233,223,0.5);
-}
 @media (max-width: 760px){
   .hero--cinematic{ min-height: 88vh; }
   .hero--cinematic .hero-scrim{
@@ -763,33 +695,6 @@ body{ padding-bottom: 90px; }
 /* Tighten the gap between the dark-band header and the stats row so the
    "At a glance" band reads as one composed block, not an empty void. */
 .section.dark .hd{ margin-bottom: clamp(24px, 3vw, 40px); }
-.stats{
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  border-top: 1px solid rgba(242,233,223,0.20);
-  border-bottom: 1px solid rgba(242,233,223,0.20);
-}
-@media (max-width: 800px){
-  .stats{ grid-template-columns: repeat(2, 1fr); }
-  /* 2-col: left column flush to the band edge, right column kept off the
-     centre divider, and no stray divider on the band's right edge. */
-  .stats > div:nth-child(odd){ padding-left: 0; }
-  .stats > div:nth-child(even){ border-right: 0; }
-}
-.stats > div{
-  padding: 40px 28px;
-  border-right: 1px solid rgba(242,233,223,0.20);
-}
-.stats > div:first-child{ padding-left: 0; }
-.stats > div:last-child{ border-right: 0; }
-.stats .k{
-  font-family: var(--sans); font-size: 12.5px; letter-spacing: 0.01em; 
-  color: rgba(242,233,223,0.70); margin-bottom: 10px; font-variant-numeric: tabular-nums;
-}
-.stats .v{
-  font-family: var(--serif); font-size: clamp(28px, 3vw, 46px); line-height: 0.98; letter-spacing: 0; white-space: nowrap;
-}
-.stats .u{ font-size: 14px; color: rgba(242,233,223,0.65); margin-top: 6px; font-family: var(--sans); }
 
 .site-grid{
   display: grid; grid-template-columns: 1.4fr 0.9fr; gap: clamp(32px, 4vw, 72px);
@@ -1240,7 +1145,7 @@ footer .baseline{
 
 /* Print */
 @media print{
-  .nav, .reg-submit, footer .baseline a{ display: none !important; }
+  .reg-submit, footer .baseline a{ display: none !important; }
 }
 
 /* ─────────────────────────────────────────────
@@ -1472,8 +1377,6 @@ footer .baseline{
   .hero{ padding: 36px 0 56px; }
   .hero-cta{ flex-direction: column; align-items: stretch; }
   .hero-cta .btn{ justify-content: center; }
-
-  .stats > div{ padding: 26px 18px; }
 
   .prc-card{ padding: 24px; }
 
@@ -1758,12 +1661,6 @@ footer .baseline{
   pointer-events: none;
 }
 .prc-cta-text{ position: relative; z-index: 1; max-width: 64ch; }
-.prc-cta-eyebrow{
-  font-family: var(--sans);
-  font-size: 12.5px; letter-spacing: 0.01em; 
-  color: var(--terra);
-  margin-bottom: 10px; font-variant-numeric: tabular-nums;
-}
 .prc-cta-text h3{
   font-family: var(--display); font-weight: 400;
   font-size: clamp(22px, 2.4vw, 32px);
@@ -1834,12 +1731,6 @@ footer .baseline{
   text-decoration: none;
 }
 .calc-preapprove-text{ flex: 1; max-width: 60ch; }
-.calc-preapprove-eyebrow{
-  font-family: var(--sans);
-  font-size: 12px; letter-spacing: 0.01em; 
-  color: rgba(255,255,255,0.78);
-  margin-bottom: 4px; font-variant-numeric: tabular-nums;
-}
 .calc-preapprove-title{
   font-family: var(--serif);
   font-size: 22px;
@@ -1932,7 +1823,6 @@ footer .baseline{
   /* Typography for print */
   .display{ font-size: 36pt !important; line-height: 1.05 !important; }
   .title{   font-size: 26pt !important; line-height: 1.10 !important; }
-  .subtitle{ font-size: 18pt !important; }
   .lede{ font-size: 12pt !important; color: #3A2F28 !important; max-width: 70ch !important; }
 
   /* Hero */
@@ -1987,63 +1877,6 @@ footer .baseline{
   }
   a[href^="https://wa.me"]::after{
     content: " (WhatsApp +60 17-598 1858)";
-  }
-}
-
-/* ─────────────────────────────────────────────
-   PREMIUM FIRST-LOAD CHOREOGRAPHY
-   The first impression matters more than any
-   single feature. Stage the elements in: logo
-   in, hero copy cascade, photo soft-fade.
-   ───────────────────────────────────────────── */
-@keyframes pant-fade-up{
-  from { opacity: 0; transform: translateY(14px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-@keyframes pant-fade-in{
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-/* On first paint, hide above-the-fold elements then cascade in */
-html.first-paint .topbar .wordmark-img,
-html.first-paint .topbar .sub,
-html.first-paint .topbar .lang,
-html.first-paint .hero .eyebrow,
-html.first-paint .hero h1,
-html.first-paint .hero .lede,
-html.first-paint .hero .hero-cta{
-  opacity: 0;
-}
-/* Resting state once loaded, fallback in case animations stall (background
-   tab, browser-paused animations, no-JS users). Animation interpolates over
-   this; static value takes effect if animation doesn't run. */
-html.first-paint.loaded .topbar .wordmark-img,
-html.first-paint.loaded .topbar .sub,
-html.first-paint.loaded .topbar .lang,
-html.first-paint.loaded .hero .eyebrow,
-html.first-paint.loaded .hero h1,
-html.first-paint.loaded .hero .lede,
-html.first-paint.loaded .hero .hero-cta{ opacity: 1; }
-
-html.first-paint.loaded .topbar .wordmark-img{ animation: pant-fade-in .55s ease both; }
-html.first-paint.loaded .topbar .sub{          animation: pant-fade-in .55s ease both .10s; }
-html.first-paint.loaded .topbar .lang{         animation: pant-fade-in .55s ease both .15s; }
-html.first-paint.loaded .hero .eyebrow{        animation: pant-fade-up .70s cubic-bezier(.2,.7,.2,1) both .25s; }
-html.first-paint.loaded .hero h1{              animation: pant-fade-up .90s cubic-bezier(.2,.7,.2,1) both .35s; }
-html.first-paint.loaded .hero .lede{           animation: pant-fade-up .80s cubic-bezier(.2,.7,.2,1) both .55s; }
-html.first-paint.loaded .hero .hero-cta{       animation: pant-fade-up .65s cubic-bezier(.2,.7,.2,1) both 1.10s; }
-
-@media (prefers-reduced-motion: reduce){
-  html.first-paint .topbar .wordmark-img,
-  html.first-paint .topbar .sub,
-  html.first-paint .topbar .lang,
-  html.first-paint .hero .eyebrow,
-  html.first-paint .hero h1,
-  html.first-paint .hero .lede,
-  html.first-paint .hero .hero-cta{
-    opacity: 1;
-    animation: none !important;
   }
 }
 
@@ -2742,8 +2575,6 @@ body:not(.lang-zh) .zh-only-inline{ display: none; }
 
 /* The switched-off home: hidden attribute, guarded against display rules */
 [data-home-block][hidden]{ display: none !important; }
-/* One pricing card at a time: let it take the full row */
-.price-ranges.is-single{ grid-template-columns: minmax(0, 1fr); }
 
 /* Short in-place fade when switching */
 .home-fade-out{ opacity: 0 !important; transition: opacity .14s ease !important; }
